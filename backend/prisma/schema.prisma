@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BattleStatus {
+  PENDING
+  ACCEPTED
+  WAITING
+  ACTIVE
+  EVALUATING
+  COMPLETED
+  DECLINED
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+enum ResultType {
+  WIN
+  DRAW
+  NO_RATING
+}
+
+enum EvaluationStatus {
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id                String         @id @default(uuid()) @db.Uuid
+  username          String         @unique @db.VarChar(24)
+  email             String         @unique @db.VarChar(254)
+  passwordHash      String         @map("password_hash") @db.Text
+  groupName         String         @map("group_name") @db.VarChar(80)
+  avatarUrl         String?        @map("avatar_url") @db.Text
+  modelUrl          String?        @map("model_url") @db.Text
+  rating            Int            @default(1000)
+  isAdultConfirmed  Boolean        @default(false) @map("is_adult_confirmed")
+  wins              Int            @default(0)
+  losses            Int            @default(0)
+  draws             Int            @default(0)
+  battlesPlayed     Int            @default(0) @map("battles_played")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions          Session[]
+  battlesAsChallenger Battle[]      @relation("BattleChallenger")
+  battlesAsOpponent Battle[]        @relation("BattleOpponent")
+  wonBattles        Battle[]        @relation("BattleWinner")
+  aiEvaluations     AiEvaluation[]
+  ratingEvents      RatingEvent[]
+
+  @@index([rating(sort: Desc), wins(sort: Desc), createdAt])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @map("token_hash") @db.VarChar(64)
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+}
+
+model Battle {
+  id                    String       @id @default(uuid()) @db.Uuid
+  challengerId          String       @map("challenger_id") @db.Uuid
+  opponentId            String       @map("opponent_id") @db.Uuid
+  status                BattleStatus @default(PENDING)
+  aiEnabled             Boolean      @default(false) @map("ai_enabled")
+  challengerAiConsent   Boolean      @default(false) @map("challenger_ai_consent")
+  opponentAiConsent     Boolean      @default(false) @map("opponent_ai_consent")
+  challengerConsentAt   DateTime?    @map("challenger_consent_at") @db.Timestamptz(6)
+  opponentConsentAt     DateTime?    @map("opponent_consent_at") @db.Timestamptz(6)
+  consentVersion        String?      @map("consent_version") @db.VarChar(32)
+  winnerId              String?      @map("winner_id") @db.Uuid
+  resultType            ResultType?  @map("result_type")
+  scoreDifference       Int?         @map("score_difference")
+  invitationExpiresAt   DateTime     @map("invitation_expires_at") @db.Timestamptz(6)
+  startedAt             DateTime?    @map("started_at") @db.Timestamptz(6)
+  completedAt           DateTime?    @map("completed_at") @db.Timestamptz(6)
+  createdAt             DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  challenger            User         @relation("BattleChallenger", fields: [challengerId], references: [id], onDelete: Restrict)
+  opponent              User         @relation("BattleOpponent", fields: [opponentId], references: [id], onDelete: Restrict)
+  winner                User?        @relation("BattleWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  aiEvaluations         AiEvaluation[]
+  ratingEvents          RatingEvent[]
+
+  @@index([status, createdAt])
+  @@index([challengerId, createdAt])
+  @@index([opponentId, createdAt])
+  @@map("battles")
+}
+
+model AiEvaluation {
+  id                String           @id @default(uuid()) @db.Uuid
+  battleId          String           @map("battle_id") @db.Uuid
+  userId            String           @map("user_id") @db.Uuid
+  score             Int?
+  breakdown         Json?
+  presentationNotes String?          @map("presentation_notes") @db.Text
+  provider          String?          @db.VarChar(80)
+  model             String?          @db.VarChar(120)
+  promptVersion     String?          @map("prompt_version") @db.VarChar(40)
+  status            EvaluationStatus @default(SUCCEEDED)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  battle            Battle           @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, userId])
+  @@index([userId, createdAt])
+  @@map("ai_evaluations")
+}
+
+model RatingEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  battleId  String   @map("battle_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  oldRating Int      @map("old_rating")
+  newRating Int      @map("new_rating")
+  delta     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  battle    Battle   @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, userId])
+  @@index([userId, createdAt])
+  @@map("rating_events")
+}

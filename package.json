@@ -1,0 +1,25 @@
+{
+  "name": "mogg-battle",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "shared",
+    "face-engine",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "migrate": "npm run migrate -w server",
+    "test": "npm test -w face-engine && npm test -w server",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
+    "build": "npm run build -w web",
+    "db:setup": "node scripts/db-setup.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "devDependencies": {},
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

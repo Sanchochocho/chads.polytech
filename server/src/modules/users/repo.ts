@@ -1,0 +1,56 @@
+import type { PublicUser } from '@mogg/shared';
+import type { Db, Tx } from '../../db/pool.js';
+
+type Q = Db | Tx;
+
+// Детерминированный порядок лидерборда (Scoring Spec §8): rating DESC, rated_wins DESC, created_at ASC, user_id ASC
+export const LEADERBOARD_ORDER = 'u.elo_rating DESC, u.wins DESC, u.created_at ASC, u.id ASC';
+
+const SELECT_PUBLIC = `
+  WITH ranked AS (
+    SELECT u.*, ROW_NUMBER() OVER (ORDER BY ${LEADERBOARD_ORDER}) AS rank FROM users u
+  )
+  SELECT r.*,
+    (SELECT count(*) FROM battle_participants bp JOIN battles b ON b.id = bp.battle_id
+       WHERE bp.user_id = r.id AND b.status IN ('COMPLETED','COMPLETED_UNRANKED'))::int AS battles_count
+  FROM ranked r`;
+
+export function toPublicUser(r: any): PublicUser {
+  return {
+    id: r.id,
+    username: r.username,
+    group: r.show_group ? r.group_name : null,
+    eloRating: r.elo_rating,
+    ratedBattlesCount: r.rated_battles_count,
+    wins: r.wins,
+    losses: r.losses,
+    draws: r.draws,
+    battlesCount: r.battles_count ?? 0,
+    rank: r.rank != null ? Number(r.rank) : null,
+    createdAt: new Date(r.created_at).toISOString(),
+  };
+}
+
+export async function getPublicUser(db: Q, id: string): Promise<PublicUser | null> {
+  const r = await db.query(`${SELECT_PUBLIC} WHERE r.id = $1`, [id]);
+  return r.rows[0] ? toPublicUser(r.rows[0]) : null;
+}
+
+export async function getPublicUserByUsername(db: Q, username: string): Promise<PublicUser | null> {
+  const r = await db.query(`${SELECT_PUBLIC} WHERE lower(r.username) = lower($1)`, [username]);
+  return r.rows[0] ? toPublicUser(r.rows[0]) : null;
+}
+
+export async function leaderboardPage(db: Q, limit: number, offset: number) {
+  const [rows, total] = await Promise.all([
+    db.query(`${SELECT_PUBLIC} ORDER BY r.rank LIMIT $1 OFFSET $2`, [limit, offset]),
+    db.query<{ n: number }>('SELECT count(*)::int AS n FROM users'),
+  ]);
+  return { items: rows.rows.map(toPublicUser), total: total.rows[0].n };
+}
+
+export async function searchUsers(db: Q, q: string, limit: number) {
+  const escaped = q.replace(/[\\%_]/g, (m) => '\\' + m);
+  const r = await db.query(`${SELECT_PUBLIC} WHERE r.username ILIKE $1 ESCAPE '\\' ORDER BY r.rank LIMIT $2`, [`%${escaped}%`, limit]);
+  return r.rows.map(toPublicUser);
+}

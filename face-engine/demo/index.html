@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mogg Battle — Geometry Engine (dev demo)</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #111; color: #eee; }
+    header { padding: 12px 20px; background: #7a1d1d; font-weight: 600; }
+    main { display: grid; grid-template-columns: minmax(320px, 720px) 1fr; gap: 20px; padding: 20px; }
+    .stage { position: relative; }
+    video, canvas { width: 100%; display: block; transform: scaleX(-1); /* зеркало ТОЛЬКО для preview */ }
+    canvas { position: absolute; inset: 0; pointer-events: none; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+    button { padding: 8px 14px; border-radius: 6px; border: 0; background: #2d6cdf; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    pre { background: #1c1c1c; padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; margin: 6px 0; }
+    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slot { border: 1px solid #333; border-radius: 8px; padding: 10px; }
+    .warn { color: #ffb347; }
+    label { font-size: 13px; }
+    input[type=number] { width: 70px; }
+  </style>
+</head>
+<body>
+  <header>DEV / MOCK SCORING — результаты не влияют на публичный рейтинг. Видео обрабатывается локально и никуда не отправляется.</header>
+  <main>
+    <section>
+      <div class="row">
+        <button id="cam">Включить камеру</button>
+        <label><input type="checkbox" id="ids" checked /> Overlay ID ориентиров</label>
+        <span id="status"></span>
+      </div>
+      <div class="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
+      <pre id="live">Камера выключена.</pre>
+    </section>
+    <section>
+      <div class="slots">
+        <div class="slot" id="slotA"><b>Участник A</b>
+          <div class="row"><button data-scan="A" disabled>Скан A</button><button data-reset="A">Сброс</button></div>
+          <label>Elo <input type="number" data-elo="A" value="1000" /> батлов <input type="number" data-n="A" value="0" /></label>
+          <pre data-out="A">—</pre></div>
+        <div class="slot" id="slotB"><b>Участник B</b>
+          <div class="row"><button data-scan="B" disabled>Скан B</button><button data-reset="B">Сброс</button></div>
+          <label>Elo <input type="number" data-elo="B" value="1000" /> батлов <input type="number" data-n="B" value="0" /></label>
+          <pre data-out="B">—</pre></div>
+      </div>
+      <h3>Результат батла</h3>
+      <pre id="result">Нужны два валидных скана.</pre>
+      <p class="warn">Utility curves — mock (не откалиброваны). Score показан только для проверки арифметики и интеграции.</p>
+    </section>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
