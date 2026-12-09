@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <title>Mogg Battle</title>
+    <meta name="claude:search"
+        content="Сайт Mogg Battle для курсовой: два видеоокна, 4-секундный скан лица и сравнение Face Score, лидерборд-карусель топ-10 с 3D-моделями как каталог скинов в Brawl Stars, профиль, поиск и приглашения, страница с обоснованием тёмного дизайна. Тёмная строгая тема.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #121212;
+            --s1: #1b1b1d;
+            --s2: #26262a;
+            --line: #3a3a40;
+            --bd: #85858d;
+            --tx: #ececee;
+            --mut: #a6a6ad;
+            --ok: #5fbf8a;
+            --bad: #e8706b;
+            color-scheme: dark;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        *,
+        *:before,
+        *:after {
+            box-sizing: inherit
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 400 16px/1.55 "IBM Plex Sans", system-ui, "Segoe UI", Arial, sans-serif
+        }
+
+        a {
+            color: inherit
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0 0 .4rem;
+            font-weight: 600;
+            letter-spacing: -.01em
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            margin: 0 0 .6rem;
+            font-weight: 600
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600
+        }
+
+        p {
+            margin: .2rem 0
+        }
+
+        .m {
+            color: var(--mut);
+            font-size: .9rem
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--tx);
+            outline-offset: 2px
+        }
+
+        header {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 50;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .6rem 1.4rem;
+            padding: .7rem 1.2rem
+        }
+
+        .brand {
+            font-weight: 600;
+            font-size: 1.15rem;
+            text-decoration: none;
+            margin-right: auto
+        }
+
+        .brand small {
+            display: block;
+            font-weight: 400;
+            color: var(--mut);
+            font-size: .75rem;
+            line-height: 1
+        }
+
+        nav {
+            display: flex;
+            gap: .2rem;
+            flex-wrap: wrap
+        }
+
+        nav a {
+            padding: .45rem .8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--mut)
+        }
+
+        nav a[aria-current=page] {
+            background: var(--s2);
+            color: var(--tx)
+        }
+
+        .btn {
+            font: inherit;
+            font-weight: 500;
+            padding: .55rem 1.1rem;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            background: transparent;
+            color: var(--tx);
+            cursor: pointer
+        }
+
+        .btn.p {
+            background: var(--tx);
+            color: var(--bg);
+            border-color: var(--tx)
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .acts {
+            display: flex;
+            gap: .5rem;
+            align-items: center
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1.2rem 3rem
+        }
+
+        .pg {
+            display: none
+        }
+
+        .pg.on {
+            display: block
+        }
+
+        .card {
+            background: var(--s1);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 1.1rem
+        }
+
+        .cams {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0
+        }
+
+        .cam {
+            position: relative;
+            aspect-ratio: 4/3;
+            background: var(--s1);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            display: grid;
+            place-items: center
+        }
+
+        .cam video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1)
+        }
+
+        .cam svg {
+            width: 42%;
+            opacity: .5
+        }
+
+        .tag {
+            position: absolute;
+            left: .7rem;
+            top: .6rem;
+            background: rgba(18, 18, 18, .85);
+            padding: .15rem .6rem;
+            border-radius: 6px;
+            font-size: .85rem;
+            z-index: 2
+        }
+
+        .scan {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--tx);
+            top: 0;
+            display: none;
+            z-index: 2
+        }
+
+        .cam.sc .scan {
+            display: block;
+            animation: sw 1s linear infinite alternate
+        }
+
+        @keyframes sw {
+            to {
+                top: calc(100% - 3px)
+            }
+        }
+
+        .bar {
+            height: 6px;
+            background: var(--s2);
+            border-radius: 3px;
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--tx)
+        }
+
+        .status {
+            display: flex;
+            gap: .7rem;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: .7rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--s1);
+            margin-bottom: .8rem
+        }
+
+        .status b {
+            font-weight: 600;
+            background: var(--s2);
+            padding: .1rem .55rem;
+            border-radius: 6px;
+            font-size: .85rem
+        }
+
+        .res {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            text-align: center
+        }
+
+        .res .sc2 {
+            font-size: 3rem;
+            font-weight: 600;
+            line-height: 1.1
+        }
+
+        .win {
+            color: var(--ok)
+        }
+
+        .loss {
+            color: var(--bad)
+        }
+
+        .draw {
+            color: var(--mut)
+        }
+
+        .res .lab {
+            font-size: 1.3rem;
+            font-weight: 600
+        }
+
+        .comp {
+            display: flex;
+            justify-content: center;
+            gap: .8rem;
+            margin-top: .5rem;
+            font-size: .85rem;
+            color: var(--mut)
+        }
+
+        dialog {
+            background: var(--s1);
+            color: var(--tx);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1.4rem;
+            width: min(400px, 92vw)
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .7)
+        }
+
+        label {
+            display: block;
+            margin: .7rem 0 .2rem;
+            font-size: .9rem
+        }
+
+        input {
+            width: 100%;
+            font: inherit;
+            color: var(--tx);
+            background: var(--bg);
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            padding: .55rem .7rem
+        }
+
+        .err {
+            color: var(--bad);
+            font-size: .88rem;
+            min-height: 1.3rem;
+            margin-top: .5rem
+        }
+
+        .stage {
+            position: relative;
+            height: 430px;
+            margin: 1rem 0;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none
+        }
+
+        .lc {
+            position: absolute;
+            left: 50%;
+            top: 10px;
+            width: min(250px, 60vw);
+            background: var(--s1);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            transition: transform .45s ease, opacity .45s ease, filter .45s ease;
+            cursor: pointer
+        }
+
+        .lc.act {
+            border-color: var(--tx);
+            cursor: default
+        }
+
+        .lc .rk {
+            font-size: .9rem;
+            color: var(--mut);
+            text-align: left
+        }
+
+        .mdl {
+            position: relative;
+            height: 210px;
+            margin: .3rem 0
+        }
+
+        .mdl svg {
+            width: 100%;
+            height: 100%
+        }
+
+        .mdl canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        .nv {
+            display: flex;
+            justify-content: center;
+            gap: .8rem;
+            align-items: center
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: .6rem;
+            margin: .8rem 0
+        }
+
+        .stats div {
+            background: var(--s2);
+            border-radius: 10px;
+            padding: .6rem;
+            text-align: center
+        }
+
+        .stats b {
+            display: block;
+            font-size: 1.4rem
+        }
+
+        .steps {
+            display: flex;
+            gap: .4rem;
+            flex-wrap: wrap;
+            margin: .6rem 0
+        }
+
+        .steps span {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: .15rem .6rem;
+            font-size: .85rem;
+            color: var(--mut)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .9rem
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--line);
+            padding: .5rem .5rem;
+            text-align: left;
+            vertical-align: top
+        }
+
+        th {
+            color: var(--mut);
+            font-weight: 500
+        }
+
+        .sw {
+            display: inline-block;
+            width: 1.1rem;
+            height: 1.1rem;
+            border-radius: 4px;
+            border: 1px solid var(--bd);
+            vertical-align: -3px;
+            margin-right: .4rem
+        }
+
+        .tabs {
+            display: flex;
+            gap: .4rem;
+            margin: .6rem 0
+        }
+
+        .tabs .btn[aria-pressed=true] {
+            background: var(--s2)
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            justify-content: space-between;
+            padding: .6rem 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        footer {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.2rem 2rem;
+            color: var(--mut);
+            font-size: .85rem
+        }
+
+        @media(max-width:700px) {
+
+            .cams,
+            .res,
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .cam {
+                aspect-ratio: 16/9
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="brand" href="#battle">Mogg Battle<small>chads.polytech</small></a>
+        <nav aria-label="Основная навигация"><a href="#battle">Батл</a><a href="#leaders">Лидерборд</a><a
+                href="#find">Соперники</a><a href="#profile">Профиль</a><a href="#design">Дизайн</a></nav>
+        <div class="acts" id="acts"></div>
+    </header>
+    <main>
+        <section class="pg" id="battle">
+            <h1>Батл</h1>
+            <p class="m">Две камеры, скан 4 секунды при 10 кадрах в секунду, нужно минимум 24 валидных кадра из 40.</p>
+            <div class="cams">
+                <div class="cam" id="c1"><span class="tag">Вы</span><i class="scan"></i><video id="v1" autoplay muted
+                        playsinline hidden></video><svg id="s1" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="38" r="20" fill="#a6a6ad" />
+                        <path d="M12 100c0-26 16-36 38-36s38 10 38 36z" fill="#a6a6ad" />
+                    </svg></div>
+                <div class="cam" id="c2"><span class="tag" id="oppn">Соперник</span><i class="scan"></i><svg
+                        viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="38" r="20" fill="#a6a6ad" />
+                        <path d="M12 100c0-26 16-36 38-36s38 10 38 36z" fill="#a6a6ad" />
+                    </svg></div>
+            </div>
+            <div class="status" role="status" aria-live="polite"><b id="stc">READY</b><span id="stt">Нажмите «Сравнить»,
+                    чтобы запустить скан.</span><span class="m" id="cnt"></span></div>
+            <div class="bar" aria-hidden="true"><i id="pr"></i></div>
+            <div class="acts" style="margin:.9rem 0"><button class="btn" id="cam">Включить камеру</button><button
+                    class="btn p" id="go">Сравнить</button></div>
+            <div class="card" id="res" hidden>
+                <div class="res" id="rr"></div>
+                <p class="m" id="elo" style="text-align:center;margin-top:1rem"></p>
+            </div>
+            <p class="m" style="margin-top:1rem">Это учебный прототип: на сайте работает mock-оценка. По документам
+                рейтинговый режим включается только после калибровки utility curves, поэтому результат не меняет Elo.
+                Face Score — игровая оценка, а не оценка человека.</p>
+        </section>
+
+        <section class="pg" id="leaders">
+            <h1>Лидерборд</h1>
+            <p class="m">Топ-10 по Elo. Листайте свайпом, стрелками на клавиатуре или кнопками: список идёт по кругу.
+            </p>
+            <div class="stage" id="car" tabindex="0" aria-roledescription="карусель" aria-label="Топ-10 участников">
+            </div>
+            <div class="nv"><button class="btn" id="pv" aria-label="Предыдущий">‹</button><span class="m" id="cl"
+                    role="status" aria-live="polite"></span><button class="btn" id="nx"
+                    aria-label="Следующий">›</button></div>
+            <p class="m" style="text-align:center;margin-top:.8rem">3D-модели здесь демонстрационные. В MVP участник
+                топ-10 загружает готовый GLB 2.0 (до 25 MiB) в профиле.</p>
+        </section>
+
+        <section class="pg" id="find">
+            <h1>Соперники</h1>
+            <p class="m">Найдите участника по нику и отправьте приглашение. Приглашение действует 60 секунд.</p>
+            <div class="grid2">
+                <div class="card">
+                    <h2>Поиск</h2><label for="q">Никнейм</label><input id="q" placeholder="например, kairat"
+                        autocomplete="off">
+                    <div id="qr"></div>
+                </div>
+                <div class="card">
+                    <h2>Приглашения</h2>
+                    <div class="tabs"><button class="btn" id="t1" aria-pressed="true">Входящие</button><button
+                            class="btn" id="t2" aria-pressed="false">Исходящие</button></div>
+                    <div id="inv"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pg" id="profile">
+            <h1>Профиль</h1>
+            <div id="pf"></div>
+        </section>
+
+        <section class="pg" id="design">
+            <h1>Почему такой дизайн</h1>
+            <p class="m">Каждое решение связано с требованием из документов проекта или с открытым стандартом, чтобы его
+                можно было объяснить на защите.</p>
+            <div class="card" style="margin:1rem 0">
+                <h2>Решения и основания</h2>
+                <div style="overflow-x:auto">
+                    <table>
+                        <tr>
+                            <th>Решение</th>
+                            <th>Основание</th>
+                        </tr>
+                        <tr>
+                            <td>Тёмная схема, контрастные кнопки основных действий, карточки участников, заметные
+                                статусы</td>
+                            <td>Документ «Пользователи, интерфейсы и требования», раздел 4: единый стиль интерфейса.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Статус каждого состояния виден текстом (CONNECTING, SCANNING, NO_VALID_SCAN и другие)
+                            </td>
+                            <td>NFR-12 и эвристика Нильсена №1 «видимость состояния системы».</td>
+                        </tr>
+                        <tr>
+                            <td>Контраст текста от 4.5:1, границ полей от 3:1, видимый фокус, управление с клавиатуры
+                            </td>
+                            <td>NFR-13 и WCAG 2.2: критерии 1.4.3, 1.4.11, 2.4.7.</td>
+                        </tr>
+                        <tr>
+                            <td>Фон тёмно-серый #121212, а не чистый чёрный</td>
+                            <td>Рекомендация Material Design для dark theme: можно показывать уровни поверхностей и
+                                меньше устают глаза.</td>
+                        </tr>
+                        <tr>
+                            <td>Без неона, акцент только белым; зелёный и красный только для победы и поражения</td>
+                            <td>Пожелание заказчика: строго и солидно. Цвет не единственный носитель смысла, рядом
+                                всегда текст.</td>
+                        </tr>
+                        <tr>
+                            <td>Витрина топ-10 в виде карусели с одним активным лидером</td>
+                            <td>FR-07: выделить первые десять позиций и показать 3D-модель, если она есть.</td>
+                        </tr>
+                        <tr>
+                            <td>Три перехода максимум до цели: поиск, профиль, приглашение</td>
+                            <td>NFR-11.</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Палитра и проверка контраста</h2>
+                <div style="overflow-x:auto">
+                    <table id="ct">
+                        <tr>
+                            <th>Пара цветов</th>
+                            <th>Контраст</th>
+                            <th>Нужно</th>
+                            <th>Итог</th>
+                        </tr>
+                    </table>
+                </div>
+                <p class="m" style="margin-top:.6rem">Значения считаются в браузере по формуле относительной яркости из
+                    WCAG 2.2. Шрифт: IBM Plex Sans.</p>
+            </div>
+        </section>
+    </main>
+    <footer>Видео и кадры не сохраняются на сервере, геометрия лица считается локально в браузере. Mogg Battle, курсовой
+        проект, geom-v1.0, score-v1.0 (mock), elo-v1.0.</footer>
+
+    <dialog id="dl">
+        <form id="fl">
+            <h2>Вход</h2><label for="le">Email</label><input id="le" type="email" autocomplete="email"
+                placeholder="demo@mogg.battle"><label for="lp">Пароль</label><input id="lp" type="password"
+                autocomplete="current-password" placeholder="demo12345">
+            <div class="err" id="lerr"></div>
+            <div class="acts"><button class="btn p">Войти</button><button type="button" class="btn"
+                    data-close>Закрыть</button><button type="button" class="btn" data-sw="dr">Регистрация</button></div>
+        </form>
+    </dialog>
+    <dialog id="dr">
+        <form id="fr">
+            <h2>Регистрация</h2><label for="rn">Никнейм</label><input id="rn" autocomplete="off"
+                placeholder="3–20 символов: латиница, цифры, _"><label for="re">Email</label><input id="re" type="email"
+                autocomplete="email"><label for="rp">Пароль</label><input id="rp" type="password"
+                autocomplete="new-password" placeholder="не короче 8 символов"><label for="rg">Группа</label><input
+                id="rg" placeholder="например, ПО-21">
+            <div class="err" id="rerr"></div>
+            <div class="acts"><button class="btn p">Создать аккаунт</button><button type="button" class="btn"
+                    data-close>Закрыть</button><button type="button" class="btn" data-sw="dl">Уже есть аккаунт</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const L = [["kairat_k", 1214, 31, 12, 3, "ПО-21", 184, 78], ["aidana_m", 1187, 28, 14, 5, "ПО-22", 168, 54], ["danil_v", 1162, 26, 15, 2, "ИС-21", 179, 70], ["madina_s", 1139, 24, 16, 4, "ПО-21", 172, 58], ["timur_z", 1121, 22, 17, 3, "ИС-22", 186, 85], ["alina_r", 1098, 21, 19, 2, "ПО-23", 165, 52], ["ruslan_b", 1076, 19, 18, 6, "ИС-21", 177, 74], ["zarina_t", 1054, 17, 19, 4, "ПО-22", 170, 60], ["artem_l", 1031, 15, 18, 3, "ИС-23", 181, 80], ["dias_n", 1012, 14, 20, 2, "ПО-23", 175, 68]].map(a => ({ n: a[0], e: a[1], w: a[2], l: a[3], d: a[4], g: a[5], h: a[6], kg: a[7] }));
+        const users = [{ n: "demo_user", e: "demo@mogg.battle", p: "demo12345", g: "ПО-21" }]; let me = null;
+
+        /* routing */
+        function route() {
+            let h = location.hash.slice(1); if (!$("#" + h) || !$("#" + h).classList.contains("pg")) h = "battle";
+            $$(".pg").forEach(p => p.classList.toggle("on", p.id == h)); $$("nav a").forEach(a => a.toggleAttribute("aria-current", a.hash == "#" + h) || 0);
+            $$("nav a").forEach(a => a.getAttribute("aria-current") !== null && a.setAttribute("aria-current", "page"));
+            if (h == "leaders") mount(); if (h == "profile") prof(); if (h == "find") inv()
+        }
+        addEventListener("hashchange", route);
+
+        /* auth */
+        function acts() {
+            $("#acts").innerHTML = me ? `<span>${me.n}</span><button class="btn" id="out">Выйти</button>` : `<button class="btn" data-o="dl">Войти</button><button class="btn p" data-o="dr">Зарегистрироваться</button>`;
+            if (me) $("#out").onclick = () => { me = null; acts(); route() }; $$("[data-o]").forEach(b => b.onclick = () => $("#" + b.dataset.o).showModal())
+        }
+        $$("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+        $$("[data-sw]").forEach(b => b.onclick = () => { b.closest("dialog").close(); $("#" + b.dataset.sw).showModal() });
+        $("#fl").onsubmit = e => {
+            e.preventDefault(); const u = users.find(x => x.e == $("#le").value.trim() && x.p == $("#lp").value);
+            if (!u) { $("#lerr").textContent = "Неверный email или пароль. Проверьте данные и попробуйте снова."; return }
+            me = { ...u, elo: 1000 }; $("#dl").close(); acts(); route()
+        };
+        $("#fr").onsubmit = e => {
+            e.preventDefault(); const n = $("#rn").value.trim(), m = $("#re").value.trim(), p = $("#rp").value, g = $("#rg").value.trim(), E = $("#rerr");
+            let r = ""; if (!n || !m || !p || !g) r = "Заполните все поля."; else if (!/^[A-Za-z0-9_]{3,20}$/.test(n)) r = "Никнейм: 3–20 символов, латиница, цифры и «_».";
+            else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) r = "Введите email в формате name@site.kz."; else if (p.length < 8) r = "Пароль должен быть не короче 8 символов.";
+            else if ([...users, ...L].some(x => (x.n || "").toLowerCase() == n.toLowerCase()) || users.some(x => x.e == m)) r = "Никнейм или email уже заняты.";
+            E.textContent = r; if (r) return; const u = { n, e: m, p, g }; users.push(u); me = { ...u, elo: 1000 }; $("#dr").close(); acts(); location.hash = "#profile"; route()
+        };
+
+        /* battle */
+        const sizeMock = () => 0; let busy = false, att = 0, stream = null;
+        function st(c, t) { $("#stc").textContent = c; $("#stt").textContent = t }
+        $("#cam").onclick = async () => {
+            try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } }); stream = s; $("#v1").srcObject = s; $("#v1").hidden = false; $("#s1").style.display = "none"; st("READY", "Камера включена. Можно запускать скан.") }
+            catch (e) { st(e.name == "NotAllowedError" ? "CAMERA_PERMISSION_DENIED" : "CAMERA_ERROR", "Нет доступа к камере. Разрешите её в браузере или запустите демо-скан без камеры.") }
+        };
+        $("#go").onclick = () => {
+            if (busy) return; busy = true; $("#res").hidden = true; $("#pr").style.width = "0";
+            const o = L[Math.floor(Math.random() * L.length)]; $("#oppn").textContent = "Соперник: " + o.n; $("#go").disabled = true;
+            st("CONNECTING", "Подключаемся к сопернику…"); setTimeout(() => scan(o), 700)
+        };
+        function scan(o) {
+            st("SCANNING", "Идёт скан лица: 4 секунды, 10 кадров в секунду."); $$(".cam").forEach(c => c.classList.add("sc")); let n = 0, v = [0, 0];
+            const t = setInterval(() => {
+                n++; v[0] += Math.random() < .82; v[1] += Math.random() < .82; $("#cnt").textContent = `Кадры ${n}/40, валидных: ${v[0]} и ${v[1]}`; $("#pr").style.width = n * 2.5 + "%";
+                if (n >= 40) { clearInterval(t); $$(".cam").forEach(c => c.classList.remove("sc")); end(v, o) }
+            }, 100)
+        }
+        function end(v, o) {
+            busy = false; $("#go").disabled = false;
+            if (Math.min(...v) < 24) {
+                att++; if (att < 2) { st("INSUFFICIENT_FRAMES", "Валидных кадров меньше 24 из 40. Проверьте свет и положение головы и повторите скан (доступен 1 повтор)."); return }
+                att = 0; st("NO_VALID_SCAN", "Скан не засчитан после второй попытки. Elo не изменён."); return
+            }
+            att = 0; st("EVALUATING", "Сервер пересчитывает Face Score…"); busy = true; setTimeout(() => fin(o), 800)
+        }
+        function sc(seed) { const r = rnd(seed), c = [0, 0, 0, 0, 0].map(() => 48 + r() * 47); return { c, s: Math.round(.2 * c[0] + .25 * c[1] + .15 * c[2] + .2 * c[3] + .2 * c[4]) } }
+        function fin(o) {
+            busy = false; const t = Date.now() % 2147483000 + 1, a = sc(t), b = sc(t + 7919), d = a.s - b.s, R = me ? me.elo : 1000, Q = o.e;
+            const S = Math.abs(d) <= 2 ? .5 : d > 0 ? 1 : 0, K = 32, EA = 1 / (1 + 10 ** ((Q - R) / 400)), da = Math.round(K * (S - EA));
+            const box = (x, w, nm) => {
+                const k = S == .5 ? "draw" : w ? "win" : "loss", l = S == .5 ? "Ничья" : w ? "Победа" : "Поражение";
+                return `<div><p class="m">${nm}</p><div class="sc2 ${k}">${x.s}</div><div class="lab ${k}">${l}</div><div class="comp"><span>P ${x.c[0] | 0}</span><span>E ${x.c[1] | 0}</span><span>C ${x.c[2] | 0}</span><span>J ${x.c[3] | 0}</span><span>S ${x.c[4] | 0}</span></div></div>`
+            };
+            $("#rr").innerHTML = box(a, d > 0, me ? me.n : "Вы") + box(b, d < 0, o.n);
+            $("#elo").textContent = `Elo по правилам v1.0: ${da >= 0 ? "+" : ""}${da} у вас и ${-da >= 0 ? "+" : ""}${-da} у соперника (K=32, расчётное значение). Mock-режим: рейтинг не меняется. Ничья, если разница Score не больше 2.0.`;
+            $("#res").hidden = false; st("COMPLETED", "Батл завершён. Результат ниже.")
+        }
+
+        /* leaderboard carousel */
+        let ci = 0; const n = L.length, car = $("#car");
+        const sil = (i) => { const c = `hsl(${i * 37 % 360} 8% 62%)`; return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="19" fill="${c}"/><path d="M14 100c0-26 15-36 36-36s36 10 36 36z" fill="${c}"/></svg>` };
+        car.innerHTML = L.map((d, i) => `<article class="lc" data-i="${i}" aria-label="Место ${i + 1}, ${d.n}"><div class="rk">Место ${i + 1}</div><div class="mdl">${sil(i)}</div><h3>${d.n}</h3><p>${d.e} Elo</p><p class="m">${d.w} побед, ${d.l} поражений, ${d.d} ничьих</p><p class="m">Группа ${d.g}</p></article>`).join("");
+        const cards = $$(".lc"); cards.forEach(c => { c._o = 99; c.onclick = () => { const i = +c.dataset.i; if (i != ci) { ci = i; lay() } } });
+        function lay() {
+            const step = innerWidth < 700 ? 150 : 250; cards.forEach((c, i) => {
+                let o = ((i - ci) % n + n) % n; if (o > n / 2) o -= n;
+                c.style.transition = Math.abs(o - c._o) > n / 2 ? "none" : ""; c._o = o;
+                c.style.transform = `translateX(calc(-50% + ${o * step}px)) scale(${o ? .84 : 1})`; c.style.opacity = Math.abs(o) > 2 ? 0 : o ? .55 : 1; c.style.pointerEvents = Math.abs(o) > 2 ? "none" : "auto";
+                c.style.filter = o ? "grayscale(1) brightness(.75)" : "none"; c.style.zIndex = 10 - Math.abs(o); c.classList.toggle("act", !o); c.setAttribute("aria-hidden", Math.abs(o) > 2)
+            });
+            $("#cl").textContent = `Место ${ci + 1} из ${n}: ${L[ci].n}`; mount()
+        }
+        const mv = d => { ci = (ci + d + n) % n; lay() }; $("#pv").onclick = () => mv(-1); $("#nx").onclick = () => mv(1);
+        car.onkeydown = e => { if (e.key == "ArrowLeft") mv(-1); if (e.key == "ArrowRight") mv(1) };
+        let sx = null; car.onpointerdown = e => { sx = e.clientX }; car.onpointerup = e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) mv(e.clientX < sx ? 1 : -1); sx = null };
+        /* 3D */
+        let R3, scn, cam3, grp, cv;
+        function mount() {
+            if (typeof THREE == "undefined" || !$("#leaders").classList.contains("on")) return;
+            try {
+                if (!R3) {
+                    R3 = new THREE.WebGLRenderer({ alpha: true, antialias: true }); cv = R3.domElement; scn = new THREE.Scene(); cam3 = new THREE.PerspectiveCamera(35, 1, .1, 50); cam3.position.set(0, .9, 4.4); cam3.lookAt(0, .8, 0);
+                    scn.add(new THREE.AmbientLight(0xffffff, .7)); const dl = new THREE.DirectionalLight(0xffffff, .9); dl.position.set(2, 3, 4); scn.add(dl);
+                    R3.setAnimationLoop(() => { if (!$("#leaders").classList.contains("on") || !grp) return; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) grp.rotation.y += .012; R3.render(scn, cam3) })
+                }
+                const h = cards[ci].querySelector(".mdl"); h.appendChild(cv); const w = h.clientWidth, ht = h.clientHeight; R3.setSize(w, ht, false); cam3.aspect = w / ht; cam3.updateProjectionMatrix();
+                if (grp) scn.remove(grp); grp = build(L[ci], ci); scn.add(grp); cards[ci].querySelector("svg").style.visibility = "hidden"; cards.forEach((c, i) => { if (i != ci) c.querySelector("svg").style.visibility = "visible" })
+            } catch (e) { }
+        }
+        function build(d, i) {
+            const r = rnd(i * 977 + 13), k = (d.h - 150) / 50, wv = (d.kg - 50) / 60, g = new THREE.Group(), M = (c, ro) => new THREE.MeshStandardMaterial({ color: c, roughness: ro || .7 });
+            const skin = [0xf1c9a5, 0xd9a47c, 0xb97c57, 0x8d5a3b][i % 4], hair = [0x1a1410, 0x3b2a1c, 0x0d0d0d, 0x5a4630][(i * 3) % 4], fx = .8 + r() * .22;
+            const hd = new THREE.Mesh(new THREE.SphereGeometry(.5, 32, 24), M(skin)); hd.scale.set(fx, 1 + k * .12, .9); hd.position.y = 1.2;
+            const hr = new THREE.Mesh(new THREE.SphereGeometry(.53, 32, 16, 0, Math.PI * 2, 0, Math.PI * .55), M(hair, .9)); hr.scale.set(fx, 1 + k * .12, .95); hr.position.y = 1.24;
+            const bd = new THREE.Mesh(new THREE.CylinderGeometry(.5 + wv * .3, .75 + wv * .4, 1.2, 28), M(0x3a3a40, .8)); bd.position.y = .2;
+            const nk = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .3, 16), M(skin)); nk.position.y = .72; g.add(hd, hr, bd, nk);
+            [-.17, .17].forEach(x => { const e = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 12), M(0x111111, .4)); e.position.set(x * fx * 1.6, 1.25, .43); g.add(e) }); g.position.y = -.1; return g
+        }
+
+        /* profile */
+        function prof() {
+            const el = $("#pf"); if (!me) { el.innerHTML = `<div class="card"><p>Войдите, чтобы увидеть профиль и статистику.</p><p style="margin-top:.8rem"><button class="btn p" data-o="dl">Войти</button></p></div>`; $$("#pf [data-o]").forEach(b => b.onclick = () => $("#" + b.dataset.o).showModal()); return }
+            el.innerHTML = `<div class="card"><h2>${me.n}</h2><p class="m">Группа ${me.g}, Elo ${me.elo}, место вне топ-10</p><div class="stats"><div><b>0</b>батлов</div><div><b>0</b>побед</div><div><b>0</b>поражений</div><div><b>0</b>ничьих</div></div></div>
+<div class="card" style="margin-top:1rem"><h2>Управление 3D-моделью</h2><p class="m">Загрузка и публикация доступны при месте в топ-10. Сейчас кнопки неактивны.</p>
+<p>Один GLB 2.0 до 25 MiB, до 100 000 треугольников, до 10 mesh nodes, до 8 материалов, до 4 текстур 2048×2048, внешние ссылки запрещены.</p>
+<div class="steps"><span>Quarantine</span><span>Validation</span><span>Preview</span><span>Published</span></div>
+<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" style="width:auto" disabled> Показывать модель в лидерборде</label>
+<p class="acts" style="margin-top:.8rem"><button class="btn" disabled>Загрузить GLB</button><button class="btn" disabled>Опубликовать</button><button class="btn" disabled>Удалить</button></p></div>`}
+
+        /* find + invitations */
+        let tab = 1, out = [], inc = [{ n: "aidana_m", t: Date.now() + 60000, s: "PENDING" }];
+        function inv() { q() }
+        function q() {
+            const s = $("#q").value.trim().toLowerCase(), r = s ? L.filter(d => d.n.includes(s)) : [];
+            $("#qr").innerHTML = s ? (r.length ? r.map(d => `<div class="row"><span>${d.n}<br><span class="m">${d.e} Elo, группа ${d.g}</span></span><button class="btn" data-i="${d.n}">Пригласить</button></div>`).join("") : `<p class="m" style="margin-top:.8rem">Никого не нашли. Проверьте никнейм.</p>`) : `<p class="m" style="margin-top:.8rem">Введите часть никнейма.</p>`;
+            $$("#qr [data-i]").forEach(b => b.onclick = () => { if (!me) { $("#dl").showModal(); return } if (out.some(x => x.n == b.dataset.i && x.s == "PENDING")) return; out.push({ n: b.dataset.i, t: Date.now() + 60000, s: "PENDING" }); tab = 2; inv2() })
+        }
+        $("#q").oninput = q; $("#t1").onclick = () => { tab = 1; inv2() }; $("#t2").onclick = () => { tab = 2; inv2() };
+        function inv2() {
+            $("#t1").setAttribute("aria-pressed", tab == 1); $("#t2").setAttribute("aria-pressed", tab == 2); const a = tab == 1 ? inc : out;
+            a.forEach(x => { if (x.s == "PENDING" && Date.now() > x.t) x.s = "EXPIRED" });
+            $("#inv").innerHTML = a.length ? a.map((x, i) => `<div class="row"><span>${x.n}<br><span class="m">${x.s}${x.s == "PENDING" ? ", осталось " + Math.max(0, Math.ceil((x.t - Date.now()) / 1000)) + " с" : ""}</span></span>${tab == 1 && x.s == "PENDING" ? `<span class="acts"><button class="btn p" data-a="${i}">Принять</button><button class="btn" data-d="${i}">Отклонить</button></span>` : ""}</div>`).join("") : `<p class="m">Здесь пока пусто.</p>`;
+            $$("#inv [data-a]").forEach(b => b.onclick = () => { inc[b.dataset.a].s = "ACCEPTED"; location.hash = "#battle" });
+            $$("#inv [data-d]").forEach(b => b.onclick = () => { inc[b.dataset.d].s = "DECLINED"; inv2() })
+        }
+        const _i = inv; inv = function () { q(); inv2() }; setInterval(() => { if ($("#find").classList.contains("on")) inv2() }, 1000);
+
+        /* design: contrast table */
+        const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
+        const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
+        [["Основной текст", "#ececee", "#121212", 4.5], ["Второстепенный текст на карточке", "#a6a6ad", "#1b1b1d", 4.5], ["Текст кнопки основного действия", "#121212", "#ececee", 4.5], ["Победа (зелёный)", "#5fbf8a", "#1b1b1d", 4.5], ["Поражение (красный)", "#e8706b", "#1b1b1d", 4.5], ["Граница поля ввода", "#85858d", "#1b1b1d", 3], ["Кольцо фокуса", "#ececee", "#121212", 3]].forEach(p => {
+            const v = cr(p[1], p[2]);
+            $("#ct").insertAdjacentHTML("beforeend", `<tr><td><span class="sw" style="background:${p[1]}"></span>${p[0]} <span class="m">${p[1]} на ${p[2]}</span></td><td>${v.toFixed(1)}:1</td><td>${p[3]}:1</td><td>${v >= p[3] ? "Проходит" : "Не проходит"}</td></tr>`)
+        });
+
+        acts(); route(); lay();
+    </script>
+</body>
+
+</html>
