@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <title>Mogg Battle</title>
+    <meta name="claude:search"
+        content="Сайт Mogg Battle для курсовой: главная страница с переходами и отзывами, лобби с двумя видеоокнами и 4-секундным сканом лица, лидерборд-карусель топ-10 с 3D-моделями и список всех участников с поиском и приглашениями, профиль. Тёмная строгая тема.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css.css">
+</head>
+
+<body>
+    <header>
+        <a class="brand" href="#home"><span class="mark" aria-hidden="true">MB</span><span>Mogg Battle<small>chads.polytech</small></span></a>
+        <nav aria-label="Основная навигация"><a href="#home">Главная</a><a href="#battle">Лобби</a><a
+                href="#leaders">Лидерборд</a><a href="#profile">Профиль</a></nav>
+        <div class="acts" id="acts"></div>
+    </header>
+    <main>
+        <section class="pg" id="home">
+            <div class="hero">
+                <span class="chip"><i class="dot vio"></i>1 на 1 · Face Score арена</span>
+                <h1 class="logo">MOGG<span>BATTLE</span></h1>
+                <span class="chip sm"><i class="dot live"></i><b id="onl">12</b>&nbsp;в сети сейчас</span>
+
+                <div class="arena">
+                    <svg class="ico" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M27 4 11 27h11l-3 17 18-25H26z" fill="url(#gz)" />
+                        <defs><linearGradient id="gz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>
+                    </svg>
+                    <h2>Выйти на арену</h2>
+                    <p class="m">Две камеры, 4 секунды скана, у кого выше Face Score, тот и забрал Elo.</p>
+                    <div class="acts" id="hacts"><a class="btn p glow" href="#battle">Начать батл</a><a class="btn"
+                            href="#leaders">Найти соперника</a></div>
+                </div>
+            </div>
+
+            <ol class="steps3">
+                <li><a href="#battle"><span class="n">1</span><b>Проверка камеры</b><span class="m">Включите камеру в
+                            лобби и поймайте ровный свет.</span></a></li>
+                <li><a href="#battle"><span class="n">2</span><b>Скан за 4 секунды</b><span class="m">40 кадров, нужно
+                            минимум 24 валидных.</span></a></li>
+                <li><a href="#leaders"><span class="n">3</span><b>Бей и поднимайся</b><span class="m">Побеждайте,
+                            набирайте Elo и попадайте в топ-10.</span></a></li>
+            </ol>
+
+            <div class="wide2">
+                <a class="wide gold" href="#leaders"><span class="wi">🏆</span><span><b>Лидерборд</b><span class="m"
+                            id="hlead">Топ-10 по Elo и все участники.</span></span><span class="arr">›</span></a>
+                <a class="wide" href="#profile"><span class="wi">👤</span><span><b>Профиль</b><span class="m"
+                            id="hprof">Статистика и приглашения.</span></span><span class="arr">›</span></a>
+            </div>
+
+            <div class="stats home-stats" id="hstats"></div>
+
+            <div class="sech"><span class="chip sm">Отзывы</span>
+                <h2 class="sec">Что говорят участники</h2>
+            </div>
+            <div class="revs" id="revs"></div>
+            <div class="card" style="margin-top:1rem">
+                <h2>Оставить отзыв</h2>
+                <div id="rvf"></div>
+            </div>
+        </section>
+
+        <section class="pg" id="battle">
+            <span class="chip sm"><i class="dot live"></i>Арена</span>
+            <h1>Лобби</h1>
+            <p class="m">Две камеры, скан 4 секунды при 10 кадрах в секунду, нужно минимум 24 валидных кадра из 40.</p>
+            <div class="cams">
+                <div class="cam" id="c1"><span class="tag">Вы</span><i class="scan"></i><video id="v1" autoplay muted
+                        playsinline hidden></video><svg id="s1" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="38" r="20" fill="#a6a6ad" />
+                        <path d="M12 100c0-26 16-36 38-36s38 10 38 36z" fill="#a6a6ad" />
+                    </svg></div>
+                <div class="cam" id="c2"><span class="tag" id="oppn">Соперник</span><i class="scan"></i><svg
+                        viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="38" r="20" fill="#a6a6ad" />
+                        <path d="M12 100c0-26 16-36 38-36s38 10 38 36z" fill="#a6a6ad" />
+                    </svg></div>
+            </div>
+            <div class="status" role="status" aria-live="polite"><b id="stc">READY</b><span id="stt">Нажмите «Сравнить»,
+                    чтобы запустить скан.</span><span class="m" id="cnt"></span></div>
+            <div class="bar" aria-hidden="true"><i id="pr"></i></div>
+            <div class="acts" style="margin:.9rem 0"><button class="btn" id="cam">Включить камеру</button><button
+                    class="btn p glow" id="go">Сравнить</button></div>
+            <div class="card" id="res" hidden>
+                <div class="res" id="rr"></div>
+                <p class="m" id="elo" style="text-align:center;margin-top:1rem"></p>
+            </div>
+            <p class="m" style="margin-top:1rem">Это учебный прототип: на сайте работает mock-оценка. По документам
+                рейтинговый режим включается только после калибровки utility curves, поэтому результат не меняет Elo.
+                Face Score — игровая оценка, а не оценка человека.</p>
+        </section>
+
+        <section class="pg" id="leaders">
+            <span class="chip sm"><i class="dot gold"></i>Сезон 1</span>
+            <h1>Лидерборд</h1>
+            <p class="m">Топ-10 по Elo. Листайте свайпом, стрелками на клавиатуре или кнопками: список идёт по кругу.
+            </p>
+            <div class="stage" id="car" tabindex="0" aria-roledescription="карусель" aria-label="Топ-10 участников">
+            </div>
+            <div class="nv"><button class="btn" id="pv" aria-label="Предыдущий">‹</button><span class="m" id="cl"
+                    role="status" aria-live="polite"></span><button class="btn" id="nx"
+                    aria-label="Следующий">›</button></div>
+            <p class="m" style="text-align:center;margin-top:.8rem">3D-модели здесь демонстрационные. В MVP участник
+                топ-10 загружает готовый GLB 2.0 (до 25 MiB) в профиле.</p>
+
+            <div class="card" style="margin-top:1.5rem">
+                <div class="lhead">
+                    <h2 id="lt">Остальные участники</h2>
+                    <div class="srch"><label for="q" class="sr">Поиск участника</label><input id="q" type="search"
+                            placeholder="Поиск по нику или группе" autocomplete="off"></div>
+                </div>
+                <p class="m" id="lsub">Места с 11-го. Поиск идёт по всем участникам, включая топ-10. Приглашение
+                    действует 60 секунд.</p>
+                <div id="all"></div>
+            </div>
+        </section>
+
+        <section class="pg" id="profile">
+            <div id="pf"></div>
+        </section>
+    </main>
+    <footer><div class="flinks"><a href="#home">Главная</a><a href="#battle">Лобби</a><a href="#leaders">Лидерборд</a><a href="#profile">Профиль</a></div>Видео и кадры не сохраняются на сервере, геометрия лица считается локально в браузере. Mogg Battle, курсовой
+        проект, geom-v1.0, score-v1.0 (mock), elo-v1.0.</footer>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog id="dl">
+        <form id="fl">
+            <h2>Вход</h2><label for="le">Email</label><input id="le" type="email" autocomplete="email"
+                placeholder="demo@mogg.battle"><label for="lp">Пароль</label><input id="lp" type="password"
+                autocomplete="current-password" placeholder="demo12345">
+            <div class="err" id="lerr"></div>
+            <div class="acts"><button class="btn p">Войти</button><button type="button" class="btn"
+                    data-close>Закрыть</button><button type="button" class="btn" data-sw="dr">Регистрация</button></div>
+        </form>
+    </dialog>
+    <dialog id="dr">
+        <form id="fr">
+            <h2>Регистрация</h2><label for="rn">Никнейм</label><input id="rn" autocomplete="off"
+                placeholder="3–20 символов: латиница, цифры, _"><label for="re">Email</label><input id="re" type="email"
+                autocomplete="email"><label for="rp">Пароль</label><input id="rp" type="password"
+                autocomplete="new-password" placeholder="не короче 8 символов"><label for="rg">Группа</label><input
+                id="rg" placeholder="например, ПО-21">
+            <div class="err" id="rerr"></div>
+            <div class="acts"><button class="btn p">Создать аккаунт</button><button type="button" class="btn"
+                    data-close>Закрыть</button><button type="button" class="btn" data-sw="dl">Уже есть аккаунт</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="./javascript.js"></script>
+</body>
+
+</html>
