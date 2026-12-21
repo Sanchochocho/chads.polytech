@@ -1,7 +1,7 @@
 import type { MetricId } from '../types.js';
 
 /**
- * Стартовые пороги quality-v1.0 (Face Geometry Spec §6–7, Implementation Decisions §3–4).
+ * Пороги quality-v1.1 (v1.0 + окно высоты лица 40–60%; G08 вне stability gate — подтверждено владельцем) (Face Geometry Spec §6–7, Implementation Decisions §3–4).
  * Изменение любого значения = новая QUALITY_VERSION.
  */
 export interface QualityConfig {
@@ -10,6 +10,8 @@ export interface QualityConfig {
   maxAbsPitchDeg: number;
   maxAbsRollDeg: number;
   minBoxHeightFrac: number;
+  /** quality-v1.1: верхняя граница высоты лица — ограничивает дистанцию и перспективные искажения. */
+  maxBoxHeightFrac: number;
   minBoxHeightPx: number;
   minBoxWidthFrac: number;
   minMeanLuma: number;
@@ -36,12 +38,14 @@ export interface QualityConfig {
   maxAnalysisMs: number;          // 20 c на участника
 }
 
+/** quality-v1.1 (имя константы сохранено для совместимости импорта). */
 export const QUALITY_V1: QualityConfig = Object.freeze<QualityConfig>({
   minConfidence: 0.7,
   maxAbsYawDeg: 12,
   maxAbsPitchDeg: 10,
   maxAbsRollDeg: 8,
-  minBoxHeightFrac: 0.3,
+  minBoxHeightFrac: 0.4,
+  maxBoxHeightFrac: 0.6,
   minBoxHeightPx: 160,
   minBoxWidthFrac: 0.2,
   minMeanLuma: 40,

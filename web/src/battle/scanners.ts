@@ -1,4 +1,4 @@
-import type { FaceScanner, ScanProgress, ScanResult, ScanContext } from '@mogg/face-engine';
+import { GEOMETRY_VERSION, QUALITY_VERSION, type FaceScanner, type ScanProgress, type ScanResult, type ScanContext } from '@mogg/face-engine';
 import { DEV_MOCK_SCANNER_HASH } from '@mogg/shared';
 
 export type { FaceScanner, ScanProgress, ScanResult };
@@ -37,9 +37,9 @@ export class DevMockScanner implements FaceScanner {
         battleId: ctx.battleId,
         challengeNonce: ctx.challengeNonce,
         capturedAt: new Date().toISOString(),
-        geometryVersion: 'geom-v1.0',
+        geometryVersion: GEOMETRY_VERSION,
         modelHash: DEV_MOCK_SCANNER_HASH,
-        qualityVersion: 'quality-v1.0',
+        qualityVersion: QUALITY_VERSION,
         validFrameCount: valid,
         metrics: {
           G01: j(0.88, 0.12), G02: j(0.36, 0.06), G03: j(0.21, 0.04), G04: j(0.45, 0.06),

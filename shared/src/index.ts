@@ -2,11 +2,14 @@
 // Источники: Face Geometry Spec v1 §8–9, Implementation Decisions v1 §5, §9,
 // Users Interfaces Requirements v1.1 FR-20, FR-25, Math Model v1 §8.2–8.3.
 
+import { GEOMETRY_VERSION, QUALITY_VERSION, RATING_RULES_VERSION } from '@mogg/face-engine';
+
+/** Версии артефактов — единый источник в @mogg/face-engine (Implementation Decisions §9). */
 export const VERSIONS = {
-  geometry: 'geom-v1.0',
-  quality: 'quality-v1.0',
+  geometry: GEOMETRY_VERSION,
+  quality: QUALITY_VERSION,
   scoring: 'score-v1.0',
-  rating: 'elo-v1.0',
+  rating: RATING_RULES_VERSION,
   avatar: 'glb-v1.0',
 } as const;
 
