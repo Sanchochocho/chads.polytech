@@ -1,0 +1,155 @@
+/* Лидерборд: карусель топ-10 и список участников */
+
+.carousel {
+  position: relative;
+  height: 520px;
+  margin: 38.4px 0 19.2px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* все карточки стоят в центре, а на своё место их сдвигает style из Carousel.jsx */
+.player-card {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 270px;
+  max-width: 66vw;
+  padding: 19.2px;
+  background: var(--card);
+  border-radius: 2px;
+  text-align: center;
+  cursor: pointer;
+  filter: grayscale(0.6) brightness(0.9);
+  transition: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.player-card.current {
+  background: linear-gradient(#38383b, #1c1c1e);
+  filter: none;
+  cursor: default;
+}
+
+.player-card.current .gray {
+  color: #b9b9bd;
+}
+
+.card-place {
+  color: var(--gray);
+  font-family: var(--title-font);
+  font-size: 15.2px;
+  line-height: 1;
+  text-align: left;
+}
+
+.player-card.current .card-place {
+  color: var(--text);
+}
+
+.card-photo {
+  position: relative;
+  height: 300px;
+  margin: 6.4px 0 12.8px;
+}
+
+.card-photo img,
+.card-photo svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+/* 3D-модель лежит поверх фото */
+.model {
+  position: absolute;
+  inset: 0;
+}
+
+.model-button {
+  position: absolute;
+  right: 0;
+  bottom: 4.8px;
+  padding: 7.2px 12px;
+  background: rgba(14, 14, 15, 0.8);
+  color: var(--text);
+  border: 0;
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: 13.1px;
+  cursor: pointer;
+}
+
+.model-button:hover {
+  background: var(--background);
+}
+
+.carousel-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.carousel-buttons .button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+
+.carousel-buttons svg {
+  width: 14px;
+  height: 14px;
+}
+
+.model-note {
+  margin: 12.8px 0 24px;
+  text-align: center;
+}
+
+/* ---------- список и поиск ---------- */
+
+.list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.list-top h2 {
+  margin: 0;
+}
+
+.list-top input {
+  width: 320px;
+}
+
+.player-list {
+  margin-top: 12.8px;
+}
+
+.player-info {
+  flex: 1;
+}
+
+.player-info a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.player-info a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .player-row {
+    flex-wrap: wrap;
+  }
+
+  .player-row .buttons {
+    width: 100%;
+    padding-left: 43.2px;
+  }
+}
