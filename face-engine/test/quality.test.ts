@@ -13,7 +13,7 @@ const obs = (o: Parameters<typeof project>[0] = {}, extra: Partial<Parameters<ty
   return { faces: [p.landmarks], blendshapes: NEUTRAL_BS, matrix: p.matrix, frameWidth: p.width, frameHeight: p.height, luma: okLuma, ...extra };
 };
 
-describe('Quality Gate quality-v1.0', () => {
+describe('Quality Gate quality-v1.1', () => {
   it('accepts a frontal neutral face', () => expect(qualityGate(obs(), QUALITY_V1).ok).toBe(true));
   it('face count must be exactly 1', () => {
     const p = project();
@@ -29,8 +29,12 @@ describe('Quality Gate quality-v1.0', () => {
     expect(r.ok).toBe(ok);
     if (!ok) expect(r).toMatchObject({ reason: 'POSE_OUT_OF_RANGE' });
   });
-  it('face too small (far away) is rejected', () => {
+  it('face size window 40–60% of frame height (quality-v1.1)', () => {
     expect(qualityGate(obs({ distanceCm: 120 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' });
+    expect(qualityGate(obs({ distanceCm: 60 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' }); // < 40%
+    expect(qualityGate(obs({ distanceCm: 32 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' }); // > 60%
+    expect(qualityGate(obs({ distanceCm: 45 }), QUALITY_V1).ok).toBe(true);
+    expect(qualityGate(obs({ distanceCm: 50 }), QUALITY_V1).ok).toBe(true);
   });
   it('blink and open jaw are rejected', () => {
     expect(qualityGate(obs({}, { blendshapes: { ...NEUTRAL_BS, eyeBlinkLeft: 0.6 } }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'BLINK' });

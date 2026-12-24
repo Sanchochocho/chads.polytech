@@ -4,6 +4,7 @@ import { migrate } from '../src/db/migrate.js';
 import { BattleService, type Notifier } from '../src/modules/battles/service.js';
 import { createScoringEngine } from '../src/modules/scoring/engine.js';
 import { hashPassword } from '../src/modules/auth/password.js';
+import { GEOMETRY_VERSION, QUALITY_VERSION } from '@mogg/face-engine';
 import { DEV_MOCK_SCANNER_HASH, type FeatureVector, type Metrics } from '@mogg/shared';
 
 export const TEST_DB = process.env.TEST_DATABASE_URL ?? 'postgres://mogg:mogg@localhost:5432/mogg_test';
@@ -53,9 +54,9 @@ export function vector(battleId: string, nonce: string, metrics: Metrics, now: n
     battleId,
     challengeNonce: nonce,
     capturedAt: new Date(now).toISOString(),
-    geometryVersion: 'geom-v1.0',
+    geometryVersion: GEOMETRY_VERSION,
     modelHash: DEV_MOCK_SCANNER_HASH,
-    qualityVersion: 'quality-v1.0',
+    qualityVersion: QUALITY_VERSION,
     validFrameCount: 32,
     metrics,
     qualityFlags: ['SINGLE_FACE', 'POSE_OK', 'MIN_FRAMES_OK', 'STABILITY_OK'],

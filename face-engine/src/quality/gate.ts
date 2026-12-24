@@ -51,7 +51,7 @@ export function qualityGate(f: FrameObservation, cfg: QualityConfig): GateResult
   }
 
   const box = boundingBox(toPixels(lms, f.frameWidth, f.frameHeight));
-  if (box.height < cfg.minBoxHeightFrac * f.frameHeight || box.height < cfg.minBoxHeightPx || box.width < cfg.minBoxWidthFrac * f.frameWidth) {
+  if (box.height < cfg.minBoxHeightFrac * f.frameHeight || box.height < cfg.minBoxHeightPx || box.height > cfg.maxBoxHeightFrac * f.frameHeight || box.width < cfg.minBoxWidthFrac * f.frameWidth) {
     return { ok: false, reason: 'FACE_SIZE', pose };
   }
 

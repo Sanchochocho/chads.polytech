@@ -1,6 +1,7 @@
 /** Версии артефактов (Implementation Decisions §9). Любое изменение формул/порогов = новая версия. */
 export const GEOMETRY_VERSION = 'geom-v1.0';
-export const QUALITY_VERSION = 'quality-v1.0';
+/** quality-v1.1: окно высоты лица 40–60% кадра (решение владельца 08.12.2026, вместо ≥30% в v1.0). */
+export const QUALITY_VERSION = 'quality-v1.1';
 export const RATING_RULES_VERSION = 'elo-v1.0';
 
 /** Зафиксированный model asset Face Landmarker (float16, v1). Проверяется по SHA-256 при загрузке. */
