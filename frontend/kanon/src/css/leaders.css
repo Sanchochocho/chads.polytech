@@ -1,0 +1,176 @@
+/* Лидерборд: карусель топ-10 и список участников */
+
+.carousel {
+  position: relative;
+  height: 545px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* все карточки стоят в центре, а на своё место их сдвигает style из Carousel.jsx */
+.player-card {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  width: 270px;
+  max-width: 66vw;
+  padding: 19.2px;
+  text-align: center;
+  cursor: pointer;
+  filter: grayscale(0.6) brightness(0.9);
+  transition: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.player-card.current {
+  top: 0;
+  width: 310px;
+  padding-top: 10px;
+  filter: none;
+  cursor: default;
+}
+
+.player-card.current .gray {
+  color: #b9b9bd;
+}
+
+/* огромная цифра места за человеком: 01, 02... */
+.big-place {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(#2b3357 10%, var(--background) 86%);
+  background-clip: text; /* градиент виден только внутри цифр */
+  color: transparent;
+  font-family: var(--title-font);
+  font-size: 470px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.card-photo {
+  position: relative;
+  height: 300px;
+  margin: 0 0 12.8px;
+  mask-image: linear-gradient(black 78%, transparent); /* снизу человек плавно исчезает */
+}
+
+.player-card.current .card-photo {
+  height: 360px;
+}
+
+.card-photo img,
+.card-photo svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+/* 3D-модель лежит поверх фото */
+.model {
+  position: absolute;
+  inset: 0;
+}
+
+.model-button {
+  position: absolute;
+  right: 0;
+  bottom: 4.8px;
+  padding: 7.2px 12px;
+  background: rgba(14, 14, 15, 0.8);
+  color: var(--text);
+  border: 0;
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: 13.1px;
+  cursor: pointer;
+}
+
+/* в карусели кнопка стоит по центру, чтобы не попасть в исчезающий край */
+.card-photo .model-button {
+  right: auto;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.model-button:hover {
+  background: var(--background);
+}
+
+.carousel-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.carousel-buttons .button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+
+.carousel-buttons svg {
+  width: 14px;
+  height: 14px;
+}
+
+.model-note {
+  margin: 12.8px 0 24px;
+  text-align: center;
+}
+
+/* ---------- список и поиск ---------- */
+
+.list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.list-top h2 {
+  margin: 0;
+}
+
+.list-top input {
+  width: 320px;
+}
+
+.player-list {
+  margin-top: 12.8px;
+}
+
+.player-info {
+  flex: 1;
+}
+
+.player-info a {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.player-info a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .big-place {
+    font-size: 300px;
+  }
+
+  .player-row {
+    flex-wrap: wrap;
+  }
+
+  .player-row .buttons {
+    width: 100%;
+    padding-left: 43.2px;
+  }
+}

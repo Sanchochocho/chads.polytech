@@ -1,0 +1,374 @@
+/* Главная страница */
+
+/* ---------- первый экран ---------- */
+
+/* высота: весь экран минус шапка (76px) и бегущая строка (64px) */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(100vh - 140px);
+  min-height: 520px;
+  max-height: 900px;
+  overflow: hidden;
+  background: radial-gradient(40% 80% at 75% 48%, #1a2656, #10152c 50%, transparent);
+}
+
+/* бюст занимает весь первый экран, снизу плавно исчезает */
+.bust {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(black 62%, transparent 98%);
+  cursor: grab;
+  touch-action: pan-y; /* по вертикали страница прокручивается, по горизонтали крутится бюст */
+  user-select: none;
+}
+
+.bust:active {
+  cursor: grabbing;
+}
+
+.bust img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  transition: opacity 0.8s;
+}
+
+.bust canvas {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+/* когда 3D загрузилось: картинка исчезает, 3D появляется */
+.bust.ready img {
+  opacity: 0;
+}
+
+.bust.ready canvas {
+  opacity: 1;
+}
+
+.hero-text {
+  position: relative;
+  width: 470px;
+  margin-left: clamp(19.2px, 9vw, 152px);
+}
+
+.hero-text h1 {
+  margin-bottom: 24px;
+  font-size: clamp(48px, 6vw, 83.2px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.hero-text p {
+  max-width: 424px;
+  color: #c3c3c6;
+  font-size: 17px;
+}
+
+.hero-text .buttons {
+  margin-top: 35.2px;
+}
+
+.hero-text .online {
+  display: flex;
+  align-items: center;
+  gap: 10.4px;
+  margin-top: 35.2px;
+  color: var(--gray);
+  font-size: 14.4px;
+}
+
+.online b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.blue-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--light-blue);
+  border-radius: 50%;
+  animation: blink 2.4s infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- бегущая строка ---------- */
+
+.feed {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.feed ul {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: feed 90s linear infinite;
+}
+
+.feed:hover ul {
+  animation-play-state: paused;
+}
+
+@keyframes feed {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.feed li {
+  display: flex;
+  gap: 17.6px;
+  padding: 0 38.4px;
+  color: #85858a;
+  font-size: 14.4px;
+  white-space: nowrap;
+}
+
+.feed b {
+  margin-left: 3.2px;
+  font-family: var(--title-font);
+  font-size: 15.2px;
+  font-weight: 400;
+}
+
+.feed .winner {
+  color: var(--text);
+}
+
+/* ---------- как проходит дуэль ---------- */
+
+.home-container {
+  padding-top: 128px;
+}
+
+.how-it-works {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  margin: 0 0 128px;
+  padding: 0;
+  list-style: none;
+}
+
+.how-it-works a {
+  display: block;
+  height: 100%;
+  padding-top: 20.8px;
+  border-top: 1px solid var(--border);
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.how-it-works a:hover {
+  border-color: var(--text);
+}
+
+.how-it-works b {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--title-font);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.how-it-works span {
+  display: block;
+}
+
+/* ---------- лидеры и профиль ---------- */
+
+.home-columns {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: clamp(32px, 7vw, 96px);
+}
+
+.home-profile p {
+  margin-bottom: 25.6px;
+  color: var(--gray);
+}
+
+.top5 ol {
+  margin: 0 0 19.2px;
+  padding: 0;
+  list-style: none;
+}
+
+.top5 li a {
+  display: flex;
+  align-items: center;
+  gap: 19.2px;
+  padding: 12.8px 0;
+  color: var(--gray);
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.top5 li a:hover {
+  border-color: var(--text);
+}
+
+.top5 li b {
+  flex: 1;
+  color: var(--text);
+  font-family: var(--title-font);
+  font-size: 18.4px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.top5 .button {
+  margin-top: 22.4px;
+}
+
+.home-stats {
+  margin: 128px 0;
+}
+
+.home-stats b {
+  font-size: clamp(44.8px, 6vw, 73.6px);
+  line-height: 1.1;
+}
+
+/* ---------- отзывы ---------- */
+
+.reviews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.review p {
+  margin: 11.2px 0;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-top b {
+  font-weight: 500;
+}
+
+.review-form {
+  margin-top: 16px;
+}
+
+.review-form p {
+  margin-bottom: 9.6px;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 1px;
+  color: #343845;
+}
+
+.stars svg {
+  display: block;
+  width: 9px;
+  height: 14px;
+}
+
+.stars-input {
+  display: flex;
+  margin: 9.6px 0 3.2px;
+}
+
+.stars-input button {
+  padding: 9.6px 12.8px;
+  background: none;
+  color: #343845;
+  border: 0;
+  cursor: pointer;
+}
+
+.stars-input svg {
+  display: block;
+  width: 14px;
+  height: 24px;
+}
+
+.stars .active,
+.stars-input .active {
+  color: var(--text);
+}
+
+/* ---------- телефон ---------- */
+
+@media (max-width: 800px) {
+  .hero {
+    display: block;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    background: radial-gradient(90% 45% at 60% 25%, #1a2656, transparent 80%);
+  }
+
+  .bust {
+    position: relative;
+    height: 48vh;
+    min-height: 290px;
+    mask-image: linear-gradient(black 70%, transparent);
+  }
+
+  .hero-text {
+    width: auto;
+    margin: -16px 19.2px 0;
+    padding-bottom: 35.2px;
+  }
+
+  .hero-text h1 {
+    margin-bottom: 16px;
+  }
+
+  .hero-text .buttons,
+  .hero-text .online {
+    margin-top: 24px;
+  }
+
+  .home-container {
+    padding-top: 80px;
+  }
+
+  .how-it-works,
+  .home-columns,
+  .reviews {
+    grid-template-columns: 1fr;
+  }
+
+  .how-it-works {
+    gap: 32px;
+    margin-bottom: 88px;
+  }
+
+  .home-columns {
+    gap: 80px;
+  }
+
+  .home-stats {
+    grid-template-columns: 1fr 1fr;
+    margin: 80px 0;
+  }
+}
