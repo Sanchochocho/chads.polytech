@@ -5,11 +5,14 @@ export interface UtilityCurve { knots: ReadonlyArray<readonly [x: number, u: num
 
 export interface ScoringWeights { proportion: number; eyes: number; canthal: number; jaw: number; symmetry: number }
 
+/** mock: только для тестов; preliminary: рабочие шкалы без проверки на оценках людей; calibrated: после калибровки. */
+export type ScoringMode = 'mock' | 'preliminary' | 'calibrated';
+
 /** Scoring artifact (Scoring Spec §9). Неизменяемый; хэш проверяется при загрузке. */
 export interface ScoringArtifact {
   scoringVersion: string;
   geometryVersion: string;
-  mode: 'mock' | 'calibrated';
+  mode: ScoringMode;
   weights: ScoringWeights;
   /** Внутренние веса компонентов (Scoring Spec §3). */
   componentWeights: { P: [number, number]; E: [number, number]; C: [number, number] };

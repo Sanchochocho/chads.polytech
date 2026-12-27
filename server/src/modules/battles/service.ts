@@ -193,6 +193,7 @@ export class BattleService {
           await this.terminate(tx, b, 'EXPIRED', null);
           return 'expired' as const;
         }
+        await this.assertFree(tx, [b.challenger_id, b.opponent_id]);
         // PENDING → ACCEPTED → CONNECTING: приватная комната создаётся сразу после принятия
         await this.setStatus(tx, b.id, 'CONNECTING', {
           accepted_at: this.date(),
@@ -202,6 +203,18 @@ export class BattleService {
         return 'ok' as const;
       })
     ).dto;
+  }
+
+  /** Камера и видеосвязь у человека одни, поэтому вторую дуэль параллельно начать нельзя. */
+  private async assertFree(tx: Tx, userIds: string[]) {
+    // Блокировка участников: два одновременных «Принять» не проскочат оба
+    await tx.query('SELECT id FROM users WHERE id = ANY($1) ORDER BY id FOR UPDATE', [userIds]);
+    const live = await tx.query(
+      `SELECT 1 FROM battles WHERE (challenger_id = ANY($1) OR opponent_id = ANY($1))
+          AND status IN ('CONNECTING','ACTIVE','RECONNECTING','SCANNING','EVALUATING') LIMIT 1`,
+      [userIds],
+    );
+    if (live.rowCount) throw conflict('BUSY', 'Один из участников сейчас в другой дуэли. Попробуйте через минуту.');
   }
 
   async decline(userId: string, battleId: string) {

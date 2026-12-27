@@ -1,19 +1,21 @@
 import { useState } from "react";
 import Dialog from "./Dialog.jsx";
 
-export default function LoginDialog({ users, login, openDialog }) {
+export default function LoginDialog({ login, openDialog }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false); // ждём ответ сервера
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // не перезагружать страницу
-
-    const found = users.find((user) => user.email === email && user.password === password);
-    if (found) {
-      login(found);
-    } else {
-      setError("Неверный email или пароль. Проверьте данные и попробуйте снова.");
+    setBusy(true);
+    try {
+      await login(email, password);
+      openDialog(null);
+    } catch (loginError) {
+      setError(loginError.message);
+      setBusy(false);
     }
   }
 
@@ -26,7 +28,8 @@ export default function LoginDialog({ users, login, openDialog }) {
         <input
           id="email"
           type="email"
-          placeholder="demo@kanon.test"
+          autoComplete="email"
+          required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
@@ -35,14 +38,15 @@ export default function LoginDialog({ users, login, openDialog }) {
         <input
           id="password"
           type="password"
-          placeholder="demo12345"
+          autoComplete="current-password"
+          required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
 
-        <div className="error">{error}</div>
+        <div className="error" role="alert">{error}</div>
         <div className="buttons">
-          <button className="button blue">Войти</button>
+          <button className="button blue" disabled={busy}>Войти</button>
           <button className="button" type="button" onClick={() => openDialog(null)}>Закрыть</button>
           <button className="button" type="button" onClick={() => openDialog("register")}>Регистрация</button>
         </div>

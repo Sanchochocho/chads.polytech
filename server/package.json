@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "tsx watch --clear-screen=false src/main.ts",
     "start": "tsx src/main.ts",
     "migrate": "tsx src/db/migrate.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "demo": "tsx src/db/demo.ts"
   },
   "dependencies": {
     "cookie": "^2.0.2",

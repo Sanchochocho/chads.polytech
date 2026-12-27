@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import Logo from "./Logo.jsx";
 
-export default function Header({ user, openDialog, logout }) {
+export default function Header({ user, loading, openDialog, logout }) {
   return (
     <header>
       <Link className="logo" to="/" aria-label="KANON, на главную">
@@ -15,7 +15,7 @@ export default function Header({ user, openDialog, logout }) {
         <NavLink to="/profile">Профиль</NavLink>
       </nav>
 
-      {user ? (
+      {loading ? null : user ? (
         <div className="buttons">
           <Link className="my-nick" to="/profile">{user.nick}</Link>
           <button className="button" onClick={logout}>Выйти</button>

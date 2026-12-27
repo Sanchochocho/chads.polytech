@@ -1,9 +1,15 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Invites from "../components/Invites.jsx";
 import Silhouette from "../components/Silhouette.jsx";
 import Stats from "../components/Stats.jsx";
+import { saveProfile } from "../api/index.js";
 
-export default function MyProfile({ user, incoming, outgoing, answerInvite, openDialog }) {
+export default function MyProfile({ user, loading, duels, answerInvite, openDialog, refreshUser, showMessage }) {
+  const [editing, setEditing] = useState(false); // открыта ли форма с группой
+
+  if (loading) return <section className="page container"><h1>Профиль</h1></section>;
+
   if (!user) {
     return (
       <section className="page container">
@@ -30,24 +36,38 @@ export default function MyProfile({ user, incoming, outgoing, answerInvite, open
         </div>
         <div>
           <h1>{user.nick}</h1>
-          <p className="gray">Группа {user.group} · {user.email}</p>
+          <p className="gray">{user.group ? `Группа ${user.group}` : "Группа не указана"} · {user.email}</p>
         </div>
-        <Link className="button blue" to="/duel">К дуэли</Link>
+        <div className="buttons">
+          <button className="button" onClick={() => setEditing(!editing)}>Изменить группу</button>
+          <Link className="button blue" to="/duel">К дуэли</Link>
+        </div>
       </div>
+
+      {editing && (
+        <GroupForm
+          user={user}
+          onSaved={async () => {
+            await refreshUser();
+            setEditing(false);
+            showMessage("Профиль сохранён.");
+          }}
+        />
+      )}
 
       <div className="card">
         <h2>Статистика</h2>
-        <p className="gray">Elo {user.elo}, место вне топ-10</p>
-        <Stats elo={user.elo} wins={0} losses={0} draws={0} />
+        <p className="gray">Elo {user.elo}, место {user.place}{user.place <= 10 && " · топ-10"}. Победы, поражения и ничьи считаются в рейтинговых дуэлях.</p>
+        <Stats player={user} />
       </div>
 
       <div className="profile-columns">
-        <Invites incoming={incoming} outgoing={outgoing} answerInvite={answerInvite} />
+        <Invites user={user} duels={duels} answerInvite={answerInvite} />
 
         <div className="card">
           <h2>Управление 3D-моделью</h2>
           <p className="gray">
-            Загрузка и публикация доступны при месте в топ-10. Сейчас кнопки неактивны.
+            Загрузка ещё в разработке, поэтому кнопки неактивны. Она откроется участникам топ-10.
           </p>
           <p>
             Один GLB 2.0 до 25 MiB, до 100 000 треугольников, до 10 mesh nodes, до 8 материалов, до 4 текстур
@@ -70,5 +90,35 @@ export default function MyProfile({ user, incoming, outgoing, answerInvite, open
         </div>
       </div>
     </section>
+  );
+}
+
+// Группа и её видимость. Больше ничего в профиле менять нельзя: рейтинг и статистику считает сервер.
+function GroupForm({ user, onSaved }) {
+  const [group, setGroup] = useState(user.group ?? "");
+  const [showGroup, setShowGroup] = useState(user.showGroup);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    try {
+      await saveProfile({ group: group.trim() || null, showGroup });
+      await onSaved();
+    } catch (saveError) {
+      setError(saveError.message);
+    }
+  }
+
+  return (
+    <form className="card group-form" onSubmit={handleSubmit}>
+      <label htmlFor="my-group">Группа</label>
+      <input id="my-group" maxLength="64" value={group} onChange={(event) => setGroup(event.target.value)} />
+      <label className="checkbox">
+        <input type="checkbox" checked={showGroup} onChange={(event) => setShowGroup(event.target.checked)} />
+        Показывать группу другим участникам
+      </label>
+      <div className="error" role="alert">{error}</div>
+      <button className="button blue">Сохранить</button>
+    </form>
   );
 }

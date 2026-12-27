@@ -27,6 +27,7 @@ export async function loadBattleDtos(db: Db, ids: string[]): Promise<BattleDto[]
       const terminal = TERMINAL_STATUSES.has(b.status as BattleStatus);
       return {
         id: b.id,
+        serverTime: new Date().toISOString(),
         status: b.status,
         outcome: b.outcome,
         winnerId: b.winner_id,

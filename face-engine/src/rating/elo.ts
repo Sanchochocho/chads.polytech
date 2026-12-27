@@ -1,4 +1,5 @@
 import { roundHalfAwayFromZero } from '../scoring/engine.js';
+import type { ScoringMode } from '../scoring/artifact.js';
 import type { BattleOutcome } from '../scoring/outcome.js';
 
 /** Rating Rules elo-v1.0 (Scoring Spec §8, Math Model §5.2–5.3). */
@@ -41,9 +42,9 @@ export function computeElo(i: EloInput, rules = ELO_V1): EloResult {
 }
 
 /**
- * Можно ли менять Elo: только mode='calibrated' (до калибровки mock → без Elo, Math Model §10.2)
+ * Можно ли менять Elo: только mode='calibrated' (mock и preliminary → без Elo, Math Model §10.2)
  * и не более 3 rated-матчей пары за скользящие 24 часа.
  */
-export function isRatingEligible(scoringMode: 'mock' | 'calibrated', ratedMatchesOfPairLast24h: number, rules = ELO_V1): boolean {
+export function isRatingEligible(scoringMode: ScoringMode, ratedMatchesOfPairLast24h: number, rules = ELO_V1): boolean {
   return scoringMode === 'calibrated' && ratedMatchesOfPairLast24h < rules.maxRatedRematchesPer24h;
 }

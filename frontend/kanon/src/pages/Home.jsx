@@ -4,31 +4,31 @@ import Bust from "../components/Bust.jsx";
 import DuelFeed from "../components/DuelFeed.jsx";
 import PlayerPhoto from "../components/PlayerPhoto.jsx";
 import Reviews from "../components/Reviews.jsx";
+import { getPlayers, getStats } from "../api/index.js";
 
-// Случайное число онлайна от 9 до 16 (пока нет сервера)
-function randomOnline() {
-  return 9 + Math.floor(Math.random() * 8);
-}
+export default function Home({ user, duels, openDialog, showMessage }) {
+  const [players, setPlayers] = useState([]); // первые участники рейтинга
+  const [stats, setStats] = useState(null); // общие цифры: участники, дуэли, онлайн
 
-export default function Home({ user, players, incoming, openDialog, showMessage }) {
-  const [online, setOnline] = useState(randomOnline);
-
-  // Каждые 5 секунд меняем число онлайна
   useEffect(() => {
-    const timer = setInterval(() => setOnline(randomOnline()), 5000);
-    return () => clearInterval(timer);
+    getPlayers(0, 10).then((data) => setPlayers(data.players)).catch(() => {});
   }, []);
 
+  // Каждые 15 секунд обновляем цифры
+  useEffect(() => {
+    const load = () => getStats().then(setStats).catch(() => {});
+    load();
+    const timer = setInterval(load, 15000);
+    return () => clearInterval(timer);
+  }, [user?.id]);
+
   const leader = players[0];
-
-  // Складываем дуэли всех участников и делим на 2, потому что в каждой дуэли двое
-  let duelCount = 0;
-  players.forEach((player) => {
-    duelCount = duelCount + player.wins + player.losses + player.draws;
-  });
-  duelCount = Math.floor(duelCount / 2);
-
-  const waitingInvites = incoming.filter((invite) => invite.status === "PENDING" && invite.expires > Date.now());
+  const waitingInvites = duels.filter(
+    (duel) =>
+      duel.status === "PENDING" &&
+      Date.parse(duel.inviteExpiresAt) > Date.now() &&
+      duel.participants.some((item) => item.userId === user?.id && item.role === "opponent")
+  );
 
   return (
     <section className="page">
@@ -43,12 +43,12 @@ export default function Home({ user, players, incoming, openDialog, showMessage 
           </div>
           <p className="online">
             <i className="blue-dot"></i>
-            <span><b>{online}</b> в сети сейчас</span>
+            <span><b>{stats?.online ?? 0}</b> в сети сейчас</span>
           </p>
         </div>
       </div>
 
-      <DuelFeed />
+      <DuelFeed players={players} />
 
       <div className="container home-container">
         <h2 className="section-title">Как проходит дуэль</h2>
@@ -78,7 +78,7 @@ export default function Home({ user, players, incoming, openDialog, showMessage 
             <h2 className="section-title">Лидеры сезона</h2>
             <ol>
               {players.slice(0, 5).map((player) => (
-                <li key={player.nick}>
+                <li key={player.id}>
                   <Link to={`/profile/${player.nick}`}>
                     <span className="place">{player.place}</span>
                     <span className="small-photo"><PlayerPhoto player={player} /></span>
@@ -90,7 +90,7 @@ export default function Home({ user, players, incoming, openDialog, showMessage 
             </ol>
             {leader && (
               <p className="gray">
-                Сейчас первое место у {leader.nick} ({leader.elo} Elo). Всего участников: {players.length}.
+                Сейчас первое место у {leader.nick} ({leader.elo} Elo).
               </p>
             )}
             <Link className="button" to="/leaders">Весь лидерборд</Link>
@@ -101,16 +101,16 @@ export default function Home({ user, players, incoming, openDialog, showMessage 
             {user ? (
               <p>Вы вошли как {user.nick}. Elo {user.elo}, приглашений ждёт: {waitingInvites.length}.</p>
             ) : (
-              <p>Войдите, чтобы видеть статистику, приглашения и управлять 3D-моделью.</p>
+              <p>Войдите, чтобы видеть статистику, приглашения и результаты дуэлей.</p>
             )}
             <Link className="button" to="/profile">Открыть профиль</Link>
           </div>
         </div>
 
         <div className="stats home-stats">
-          <div><b>{players.length}</b>участников</div>
-          <div><b>{duelCount}</b>дуэлей проведено</div>
-          <div><b>{leader ? leader.elo : 0}</b>лучший Elo</div>
+          <div><b>{stats?.players ?? 0}</b>участников</div>
+          <div><b>{stats?.battles ?? 0}</b>дуэлей проведено</div>
+          <div><b>{stats?.bestElo ?? 0}</b>лучший Elo</div>
           <div><b>4 с</b>длится скан</div>
         </div>
 

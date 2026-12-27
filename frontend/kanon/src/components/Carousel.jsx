@@ -4,10 +4,11 @@ import PlayerModel from "./PlayerModel.jsx";
 
 // Карусель топ-10. Список идёт по кругу.
 export default function Carousel({ players, startIndex }) {
-  const [current, setCurrent] = useState(startIndex); // номер карточки в центре
+  const [selected, setCurrent] = useState(startIndex); // номер карточки в центре
   const touchStart = useRef(0); // где начали свайп
 
   const count = players.length;
+  const current = Math.min(selected, count - 1); // список мог стать короче после обновления
   const step = window.innerWidth < 700 ? 150 : 250; // расстояние между карточками
 
   function next() {
@@ -69,7 +70,7 @@ export default function Carousel({ players, startIndex }) {
 
           return (
             <article
-              key={player.nick}
+              key={player.id}
               className={isCurrent ? "player-card current" : "player-card"}
               style={getStyle(getOffset(index))}
               onClick={() => setCurrent(index)}
@@ -82,7 +83,7 @@ export default function Carousel({ players, startIndex }) {
               <p className="gray">
                 {player.wins} побед, {player.losses} поражений, {player.draws} ничьих
               </p>
-              <p className="gray">Группа {player.group}</p>
+              {player.group && <p className="gray">Группа {player.group}</p>}
             </article>
           );
         })}

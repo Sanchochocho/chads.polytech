@@ -90,6 +90,16 @@ describe('geometry-v1.0 metrics', () => {
     expect(m.G08).toBeGreaterThan(0.02);
   });
 
+  it('G08 (geom-v1.1): an allowed head turn is not counted as asymmetry', () => {
+    for (const yaw of [-10, 6, 10]) {
+      const p = project({ yaw });
+      const base = { landmarks: p.landmarks, frameWidth: p.width, frameHeight: p.height, rollDeg: 0, neutralExpression: true };
+      const raw = computeMetrics(base).G08, fixed = computeMetrics({ ...base, yawDeg: yaw }).G08;
+      expect(raw).toBeGreaterThan(0.05);
+      expect(fixed).toBeLessThan(raw / 2);
+    }
+  });
+
   it('reflect across a fitted vertical axis', () => {
     const axis = fitLine([{ x: 5, y: 0 }, { x: 5, y: 3 }, { x: 5, y: 7 }, { x: 5, y: 10 }]);
     const r = reflect({ x: 2, y: 4 }, axis);

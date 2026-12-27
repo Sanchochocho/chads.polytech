@@ -1,5 +1,5 @@
 import {
-  ArtifactScoringEngine, MOCK_SCORING_ARTIFACT, MediaPipeFaceScanner, MAPPED_LANDMARK_IDS, LM,
+  ArtifactScoringEngine, PRELIMINARY_SCORING_ARTIFACT, MediaPipeFaceScanner, MAPPED_LANDMARK_IDS, LM,
   decideOutcome, computeElo, isRatingEligible, GEOMETRY_VERSION, QUALITY_VERSION, RATING_RULES_VERSION,
   type FeatureVector, type ScoreOutput,
 } from '../src/browser.js';
@@ -9,7 +9,7 @@ const video = $<HTMLVideoElement>('#video');
 const overlay = $<HTMLCanvasElement>('#overlay');
 const live = $<HTMLPreElement>('#live');
 const status = $<HTMLSpanElement>('#status');
-const engine = new ArtifactScoringEngine(MOCK_SCORING_ARTIFACT);
+const engine = new ArtifactScoringEngine(PRELIMINARY_SCORING_ARTIFACT);
 const scanner = new MediaPipeFaceScanner();
 const results: Partial<Record<'A' | 'B', { vector: FeatureVector; score: ScoreOutput }>> = {};
 const battleIds: Record<'A' | 'B', string> = { A: crypto.randomUUID(), B: crypto.randomUUID() };
@@ -17,7 +17,7 @@ let scanning = false;
 
 const HINTS: Record<string, string> = {
   NO_FACE: 'Лицо не найдено — переместитесь в кадр', MULTIPLE_FACES: 'Оставьте в кадре только участника',
-  POSE_OUT_OF_RANGE: 'Смотрите прямо в камеру', FACE_SIZE: 'Подойдите ближе к камере', LOW_LIGHT_OR_BLUR: 'Улучшите освещение',
+  POSE_OUT_OF_RANGE: 'Смотрите прямо в камеру', FACE_TOO_FAR: 'Подойдите ближе к камере', FACE_TOO_CLOSE: 'Отодвиньтесь от камеры', LOW_LIGHT_OR_BLUR: 'Улучшите освещение',
   BLINK: 'Не моргайте', JAW_OPEN: 'Закройте рот', LANDMARKS_INVALID: 'Лицо целиком в кадре', QUALITY_UNSTABLE: 'Держите голову неподвижно',
 };
 
@@ -131,7 +131,7 @@ function renderResult() {
     `Score A ${A.score.score} · Score B ${B.score.score} · |Δ| ${Math.abs(A.score.score - B.score.score)} (ничья при ≤ 2.0)`,
     `Исход: ${outcome}`,
     eligible ? `Elo: A ${elo.deltaA >= 0 ? '+' : ''}${elo.deltaA} → ${elo.newRatingA}; B ${elo.deltaB >= 0 ? '+' : ''}${elo.deltaB} → ${elo.newRatingB} (K=${elo.k})`
-      : `Elo НЕ меняется: scoring mode = mock. Гипотетически было бы A ${elo.deltaA >= 0 ? '+' : ''}${elo.deltaA}, B ${elo.deltaB >= 0 ? '+' : ''}${elo.deltaB} (K=${elo.k}, E_A=${elo.expectedA.toFixed(3)})`,
+      : `Elo НЕ меняется: scoring mode = ${engine.mode}. Гипотетически было бы A ${elo.deltaA >= 0 ? '+' : ''}${elo.deltaA}, B ${elo.deltaB >= 0 ? '+' : ''}${elo.deltaB} (K=${elo.k}, E_A=${elo.expectedA.toFixed(3)})`,
     `Версии: ${GEOMETRY_VERSION} · ${QUALITY_VERSION} · ${engine.version} · ${RATING_RULES_VERSION}`,
   ].join('\n');
 }

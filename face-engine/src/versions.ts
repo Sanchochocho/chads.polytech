@@ -1,5 +1,6 @@
 /** Версии артефактов (Implementation Decisions §9). Любое изменение формул/порогов = новая версия. */
-export const GEOMETRY_VERSION = 'geom-v1.0';
+/** geom-v1.1: из G08 (симметрия) убран поворот головы, см. compensateYaw() в geometry/metrics.ts. */
+export const GEOMETRY_VERSION = 'geom-v1.1';
 /** quality-v1.1: окно высоты лица 40–60% кадра (решение владельца 08.12.2026, вместо ≥30% в v1.0). */
 export const QUALITY_VERSION = 'quality-v1.1';
 export const RATING_RULES_VERSION = 'elo-v1.0';

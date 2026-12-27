@@ -4,6 +4,7 @@ import { MOCK_SCORING_ARTIFACT } from '../src/scoring/mockArtifact.js';
 import { decideOutcome } from '../src/scoring/outcome.js';
 import { validateFeatureVector } from '../src/scoring/validateVector.js';
 import { computeElo, isRatingEligible, kFactor } from '../src/rating/elo.js';
+import { PRELIMINARY_SCORING_ARTIFACT } from '../src/scoring/preliminaryArtifact.js';
 import type { ScoringArtifact } from '../src/scoring/artifact.js';
 import { FACE_MODEL_SHA256, GEOMETRY_VERSION, QUALITY_VERSION } from '../src/versions.js';
 
@@ -42,6 +43,24 @@ describe('Face Score score-v1.0 structure', () => {
   });
 });
 
+describe('score-v1.1-preliminary', () => {
+  const e = new ArtifactScoringEngine(PRELIMINARY_SCORING_ARTIFACT);
+  const n = PRELIMINARY_SCORING_ARTIFACT.normalization!;
+  const typical = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v.median])) as typeof metrics;
+  const u = (over: Partial<typeof metrics>) => e.score({ ...typical, ...over }).components;
+  it('typical face scores well, with room above it', () => {
+    expect(e.score(typical).score).toBeGreaterThan(75);
+    expect(e.score(typical).score).toBeLessThan(95);
+  });
+  it('directions: averageness, larger eyes, positive tilt, symmetry', () => {
+    for (const id of ['G01', 'G02', 'G04', 'G07'] as const) for (const s of [-2, 2])
+      expect(u({ [id]: typical[id] + s * n[id].iqr }).utilities[id]).toBeLessThan(u({}).utilities[id] - 20);
+    expect(u({ G03: 0.225 }).E).toBeGreaterThan(u({}).E);
+    expect(u({ G05: 6 }).C).toBeGreaterThan(u({ G05: 0 }).C);
+    expect(u({ G08: 0.01 }).S).toBeGreaterThan(u({ G08: 0.03 }).S);
+  });
+});
+
 describe('outcome (draw threshold 2.0)', () => {
   it.each([[73, 78, 'B_WIN'], [73, 74, 'DRAW'], [75, 73, 'DRAW'], [76, 73, 'A_WIN'], [50, 50, 'DRAW']] as const)('%i vs %i → %s', (a, b, o) => {
     expect(decideOutcome(a, b).outcome).toBe(o);
@@ -63,8 +82,9 @@ describe('Elo elo-v1.0', () => {
   it('pairwise K: 32 while either player has < 20 rated battles, then 24', () => {
     expect(kFactor(19, 100)).toBe(32); expect(kFactor(20, 20)).toBe(24);
   });
-  it('mock scoring never changes Elo; rematch limit 3 per 24h', () => {
+  it('uncalibrated scoring never changes Elo; rematch limit 3 per 24h', () => {
     expect(isRatingEligible('mock', 0)).toBe(false);
+    expect(isRatingEligible('preliminary', 0)).toBe(false);
     expect(isRatingEligible('calibrated', 2)).toBe(true);
     expect(isRatingEligible('calibrated', 3)).toBe(false);
   });

@@ -30,9 +30,9 @@ describe('Quality Gate quality-v1.1', () => {
     if (!ok) expect(r).toMatchObject({ reason: 'POSE_OUT_OF_RANGE' });
   });
   it('face size window 40–60% of frame height (quality-v1.1)', () => {
-    expect(qualityGate(obs({ distanceCm: 120 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' });
-    expect(qualityGate(obs({ distanceCm: 60 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' }); // < 40%
-    expect(qualityGate(obs({ distanceCm: 32 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_SIZE' }); // > 60%
+    expect(qualityGate(obs({ distanceCm: 120 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_TOO_FAR' });
+    expect(qualityGate(obs({ distanceCm: 60 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_TOO_FAR' }); // < 40%
+    expect(qualityGate(obs({ distanceCm: 32 }), QUALITY_V1)).toMatchObject({ ok: false, reason: 'FACE_TOO_CLOSE' }); // > 60%
     expect(qualityGate(obs({ distanceCm: 45 }), QUALITY_V1).ok).toBe(true);
     expect(qualityGate(obs({ distanceCm: 50 }), QUALITY_V1).ok).toBe(true);
   });

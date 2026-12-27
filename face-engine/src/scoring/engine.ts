@@ -1,5 +1,5 @@
 import { METRIC_IDS, type MetricId, type Metrics } from '../types.js';
-import { canonicalJson, evalCurve, type ScoringArtifact } from './artifact.js';
+import { canonicalJson, evalCurve, type ScoringArtifact, type ScoringMode } from './artifact.js';
 
 export interface ScoreComponents { P: number; E: number; C: number; J: number; S: number; utilities: Record<MetricId, number>; raw: number }
 export interface ScoreOutput { score: number; components: ScoreComponents }
@@ -12,7 +12,7 @@ export class InvalidScoreInputError extends Error {
 /** Интерфейс, согласованный с потоком прототипа батла. */
 export interface ScoringEngine {
   readonly version: string;
-  readonly mode: 'mock' | 'calibrated';
+  readonly mode: ScoringMode;
   score(metrics: Metrics): ScoreOutput;
 }
 
@@ -24,7 +24,7 @@ export function roundHalfAwayFromZero(x: number): number {
 
 export class ArtifactScoringEngine implements ScoringEngine {
   readonly version: string;
-  readonly mode: 'mock' | 'calibrated';
+  readonly mode: ScoringMode;
 
   constructor(private readonly a: ScoringArtifact) {
     const w = a.weights;

@@ -249,6 +249,32 @@ dialog .buttons {
   font-weight: 500;
 }
 
+/* приглашение на дуэль: то же сообщение, но с кнопками */
+.invite-toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
+.invite-toast .button {
+  min-height: 38px;
+  padding: 9px 16px;
+}
+
+.invite-toast .button:not(.blue) {
+  color: var(--background);
+}
+
+.invite-toast .button:not(.blue):hover {
+  border-color: var(--background);
+}
+
+.invite-toast .button.blue {
+  color: var(--text);
+}
+
 /* ---------- строка списка, место и маленькое фото ---------- */
 
 .row {

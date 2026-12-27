@@ -1,53 +1,49 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Stars from "./Stars.jsx";
-import { reviews as fakeReviews } from "../data/fake.js";
+import { getReviews, saveReview } from "../api/index.js";
 
-// Отзывы пользователя лежат в localStorage - это память браузера
-function loadReviews() {
-  const saved = localStorage.getItem("kanon_reviews");
-  return saved ? JSON.parse(saved) : [];
-}
-
+// Отзывы хранит сервер. У каждого участника один отзыв: новый заменяет прежний.
 export default function Reviews({ user, openDialog, showMessage }) {
-  const [myReviews, setMyReviews] = useState(loadReviews);
+  const [reviews, setReviews] = useState([]);
   const [text, setText] = useState("");
   const [stars, setStars] = useState(5);
   const [error, setError] = useState("");
 
-  function sendReview() {
+  function load() {
+    getReviews().then(setReviews).catch(() => {});
+  }
+  useEffect(load, []);
+
+  async function sendReview() {
     if (text.trim().length < 10) {
       setError("Напишите хотя бы 10 символов.");
       return;
     }
-
-    const review = {
-      nick: user.nick,
-      stars: stars,
-      text: text.trim(),
-      date: new Date().toLocaleDateString("ru-RU"),
-    };
-    const newList = [review, ...myReviews];
-    setMyReviews(newList);
-    localStorage.setItem("kanon_reviews", JSON.stringify(newList));
-
-    setText("");
-    setStars(5);
-    setError("");
-    showMessage("Спасибо! Отзыв опубликован.");
+    try {
+      await saveReview(stars, text.trim());
+      setText("");
+      setStars(5);
+      setError("");
+      showMessage("Спасибо! Отзыв опубликован.");
+      load();
+    } catch (sendError) {
+      setError(sendError.message);
+    }
   }
 
   return (
     <>
       <h2 className="section-title">Что говорят участники</h2>
+      {reviews.length === 0 && <p className="gray">Отзывов пока нет. Ваш может стать первым.</p>}
       <div className="reviews">
-        {[...myReviews, ...fakeReviews].map((review, index) => (
-          <article className="card review" key={index}>
+        {reviews.map((review) => (
+          <article className="card review" key={review.username}>
             <div className="review-top">
-              <b>{review.nick}</b>
+              <b>{review.username}</b>
               <Stars value={review.stars} />
             </div>
             <p>{review.text}</p>
-            <p className="gray">{review.date}</p>
+            <p className="gray">{new Date(review.updatedAt).toLocaleDateString("ru-RU")}</p>
           </article>
         ))}
       </div>
@@ -56,7 +52,7 @@ export default function Reviews({ user, openDialog, showMessage }) {
         <h2>Оставить отзыв</h2>
         {user ? (
           <>
-            <p className="gray">Вы пишете как {user.nick}.</p>
+            <p className="gray">Вы пишете как {user.nick}. Новый отзыв заменит ваш прежний.</p>
             <Stars value={stars} onSelect={setStars} />
             <label htmlFor="review">Текст отзыва</label>
             <textarea

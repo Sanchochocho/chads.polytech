@@ -6,17 +6,19 @@
     "shared",
     "face-engine",
     "server",
-    "web"
+    "frontend/kanon"
   ],
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "dev:server": "npm run dev -w server",
-    "dev:web": "npm run dev -w web",
-    "migrate": "npm run migrate -w server",
+    "dev:web": "npm run dev -w @mogg/kanon",
+    "build": "npm run build -w @mogg/kanon",
     "test": "npm test -w face-engine && npm test -w server",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
-    "build": "npm run build -w web",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server",
+    "migrate": "npm run migrate -w server",
     "db:setup": "node scripts/db-setup.mjs",
-    "dev": "node scripts/dev.mjs"
+    "demo:seed": "npm run demo -w server -- seed",
+    "demo:clear": "npm run demo -w server -- clear"
   },
   "devDependencies": {},
   "dependencies": {

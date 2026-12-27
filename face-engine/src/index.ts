@@ -13,6 +13,7 @@ export * from './contracts/featureVector.js';
 export * from './scan/collector.js';
 export * from './scoring/artifact.js';
 export * from './scoring/mockArtifact.js';
+export * from './scoring/preliminaryArtifact.js';
 export * from './scoring/engine.js';
 export * from './scoring/outcome.js';
 export * from './scoring/validateVector.js';

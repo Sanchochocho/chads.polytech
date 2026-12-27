@@ -27,7 +27,7 @@ function Person({ player, fullBody, onReady }) {
     person.current.rotation.y = fullBody ? time * 0.5 : Math.sin(time * 0.45) * 0.75;
 
     // голова немного поворачивается
-    nodes.head.rotation.y = Math.sin(time * 0.31) * 0.26;
+    if (nodes.head) nodes.head.rotation.y = Math.sin(time * 0.31) * 0.26;
 
     // раз в 4 секунды человек моргает (0 - глаза открыты, 1 - закрыты)
     const blinkTime = time % 4;

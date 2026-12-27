@@ -1,20 +1,25 @@
 {
-  "name": "kanon",
+  "name": "@mogg/kanon",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-mediapipe.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-mediapipe.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mogg/face-engine": "*",
+    "@mogg/shared": "*",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.4.0",

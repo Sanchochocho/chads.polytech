@@ -31,6 +31,18 @@ export interface MediaPipeScannerOptions {
   onFrame?: (result: FaceLandmarkerResult, gate: ReturnType<ScanAttemptCollector['add']>) => void;
 }
 
+export interface ReadyOptions {
+  timeoutMs: number;
+  /** Что мешает начать скан (причина из Quality Gate или PAGE_HIDDEN); undefined = всё хорошо. */
+  onHint?: (hint: string | undefined) => void;
+  isCancelled?: () => boolean;
+}
+
+/** Скан начинается, когда лицо стоит правильно полсекунды подряд. Поза строже, чем в Quality Gate: остаётся запас на движение. */
+const READY = { frames: 5, maxYawDeg: 6, maxPitchDeg: 7, maxRollDeg: 6 };
+/** Столько GPU может не находить лицо, прежде чем мы попробуем CPU: на части видеокарт GPU-режим не работает. */
+const GPU_NO_FACE_MS = 8000;
+
 export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
   const h = await crypto.subtle.digest('SHA-256', buf);
   return 'sha256:' + Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -39,6 +51,8 @@ export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
 export class MediaPipeFaceScanner implements FaceScanner {
   private landmarker?: FaceLandmarker;
   private modelHash = '';
+  private make?: (delegate: 'GPU' | 'CPU') => Promise<FaceLandmarker>;
+  private delegate: 'GPU' | 'CPU' = 'GPU';
   private lastTs = 0;
   private attempts = new Map<string, number>();
   private startedAt = new Map<string, number>();
@@ -73,13 +87,57 @@ export class MediaPipeFaceScanner implements FaceScanner {
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
       });
-    const preferred = this.opts.delegate ?? 'GPU';
+    this.make = make;
+    this.delegate = this.opts.delegate ?? 'GPU';
     try {
-      this.landmarker = await make(preferred);
+      this.landmarker = await make(this.delegate);
     } catch (e) {
-      if (preferred === 'CPU') throw e;
-      this.landmarker = await make('CPU');
+      if (this.delegate === 'CPU') throw e;
+      await this.switchToCpu();
     }
+  }
+
+  private async switchToCpu(): Promise<void> {
+    this.delegate = 'CPU';
+    this.landmarker?.close();
+    this.landmarker = await this.make!('CPU');
+  }
+
+  /**
+   * Подготовка перед сканом: ждёт, пока человек сядет правильно, и подсказывает, что исправить.
+   * Попытку не тратит, измерения не копит. Заодно «прогревает» модель: первый кадр на GPU обрабатывается долго.
+   * Возвращает false, если время вышло или подготовку отменили.
+   */
+  async waitUntilReady(video: HTMLVideoElement, { timeoutMs, onHint, isCancelled }: ReadyOptions): Promise<boolean> {
+    await this.init();
+    const deadline = performance.now() + timeoutMs;
+    let good = 0;
+    let noFaceSince = performance.now();
+    while (performance.now() < deadline && !isCancelled?.()) {
+      let hint: string | undefined;
+      if (document.hidden) {
+        hint = 'PAGE_HIDDEN';
+        noFaceSince = performance.now();
+      } else {
+        try {
+          const gate = this.inspect(video)?.gate;
+          if (!gate) hint = 'NO_FACE';
+          else if (!gate.ok) hint = gate.reason;
+          else if (Math.abs(gate.pose.yawDeg) > READY.maxYawDeg || Math.abs(gate.pose.pitchDeg) > READY.maxPitchDeg || Math.abs(gate.pose.rollDeg) > READY.maxRollDeg) hint = 'POSE_OUT_OF_RANGE';
+        } catch (e) {
+          if (this.delegate === 'CPU' || isCancelled?.()) throw e;
+          await this.switchToCpu();
+          continue;
+        }
+        if (hint !== 'NO_FACE') noFaceSince = performance.now();
+        else if (this.delegate === 'GPU' && performance.now() - noFaceSince > GPU_NO_FACE_MS) await this.switchToCpu();
+      }
+      good = hint ? 0 : good + 1;
+      onHint?.(hint);
+      if (good >= READY.frames) return true;
+      await new Promise((r) => setTimeout(r, this.cfg.sampleIntervalMs));
+    }
+    return false;
   }
 
   getModelHash(): string { return this.modelHash; }
@@ -113,7 +171,7 @@ export class MediaPipeFaceScanner implements FaceScanner {
     const r = collector.finish();
     if (!r.ok) {
       const retryAllowed = attempt < cfg.maxAttempts && performance.now() < deadline;
-      return { ok: false, code: retryAllowed ? r.errorCode! : 'NO_VALID_SCAN', retryAllowed, hint: r.code === 'QUALITY_UNSTABLE' ? 'QUALITY_UNSTABLE' : collector.dominantReject() };
+      return { ok: false, code: retryAllowed ? r.errorCode! : 'NO_VALID_SCAN', retryAllowed, hint: r.code === 'QUALITY_UNSTABLE' ? 'QUALITY_UNSTABLE' : document.hidden ? 'PAGE_HIDDEN' : collector.dominantReject() };
     }
     const vector: FeatureVector = {
       battleId: ctx.battleId,

@@ -66,4 +66,4 @@ for (const db of [mainDb, testDb]) {
   await c.end();
 }
 await admin.end();
-console.log('Готово. Дальше: npm run dev:server и npm run dev:web');
+console.log('Готово. Дальше: npm run dev');

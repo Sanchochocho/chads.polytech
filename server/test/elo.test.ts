@@ -15,11 +15,11 @@ describe('Elo + Score, используемые сервером', () => {
     expect(decideOutcome(70, 72).outcome).toBe('DRAW');
     expect(decideOutcome(70, 73).outcome).toBe('B_WIN');
   });
-  it('mock artifact: детерминирован и различает тестовые векторы', () => {
+  it('рабочие шкалы: детерминирован и различает тестовые векторы', () => {
     const e = createScoringEngine();
-    expect(e.mode).toBe('mock');
+    expect(e.mode).toBe('preliminary');
     expect(e.score(GOOD)).toEqual(e.score({ ...GOOD }));
-    console.log('mock scores', e.score(GOOD).score, e.score(WEAK).score);
+    console.log('scores', e.score(GOOD).score, e.score(WEAK).score);
     expect(e.score(GOOD).score - e.score(WEAK).score).toBeGreaterThan(2);
   });
 });

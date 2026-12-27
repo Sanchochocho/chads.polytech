@@ -8,6 +8,8 @@ export interface FrameGeometryInput {
   frameHeight: number;
   /** Roll из transformation matrix (°, >0 = против часовой на изображении). */
   rollDeg: number;
+  /** Yaw из transformation matrix (°). Нужен только для G08, см. compensateYaw(). По умолчанию 0. */
+  yawDeg?: number;
   /** Нейтральная мимика — включать пару уголков рта 61/291 в SYE. */
   neutralExpression: boolean;
 }
@@ -62,9 +64,20 @@ export function computeMetrics(input: FrameGeometryInput): Metrics {
   const G05 = (thR + thL) / 2;
   const G06 = Math.abs(thR - thL);
   const G07 = D(LM.JAW_RIGHT, LM.JAW_LEFT) / wFace;
-  const G08 = symmetryError(px, wFace, input.neutralExpression);
+  const G08 = symmetryError(compensateYaw(px, input.landmarks, input.frameWidth, input.yawDeg ?? 0), wFace, input.neutralExpression);
 
   return { G01, G02, G03, G04, G05, G06, G07, G08 };
+}
+
+/**
+ * geom-v1.1: убирает из G08 поворот головы. Разрешённый Quality Gate поворот (до 12°) сдвигает нос относительно
+ * щёк, и «асимметрия» росла примерно на 0.01 на каждый градус: при 10° в 7 раз больше, чем при взгляде прямо.
+ * Точки доворачиваются на −yaw вокруг вертикальной оси; z здесь только относительная глубина в масштабе x.
+ * Остальные метрики по-прежнему считаются без z.
+ */
+export function compensateYaw(px: readonly Point2[], lms: readonly NormalizedLandmark[], frameWidth: number, yawDeg: number): Point2[] {
+  const cos = Math.cos(yawDeg / DEG), sin = Math.sin(yawDeg / DEG);
+  return px.map((p, i) => ({ x: p.x * cos + lms[i].z * frameWidth * sin, y: p.y }));
 }
 
 /** SYE: медиана |P_left − reflect(P_right)| / W_face относительно LSQ-оси по 168,1,2,152. */

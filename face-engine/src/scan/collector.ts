@@ -23,7 +23,7 @@ export class ScanAttemptCollector {
     }
     if (!g.luma) this.lumaChecked = false;
     this.samples.push(
-      computeMetrics({ landmarks: g.landmarks, frameWidth: obs.frameWidth, frameHeight: obs.frameHeight, rollDeg: g.pose.rollDeg, neutralExpression: g.neutralExpression }),
+      computeMetrics({ landmarks: g.landmarks, frameWidth: obs.frameWidth, frameHeight: obs.frameHeight, rollDeg: g.pose.rollDeg, yawDeg: g.pose.yawDeg, neutralExpression: g.neutralExpression }),
     );
     return g;
   }

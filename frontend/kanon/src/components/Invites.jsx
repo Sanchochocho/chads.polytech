@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { isLive, isOver, statusText } from "../battle/texts.js";
+import { getOpponent } from "../hooks/useDuels.js";
+import { secondsLeft, useNow } from "../hooks/useNow.js";
 
-export default function Invites({ incoming, outgoing, answerInvite }) {
+export default function Invites({ user, duels, answerInvite }) {
   const [tab, setTab] = useState("incoming");
-  const [now, setNow] = useState(Date.now());
+  const now = useNow();
 
-  // Каждую секунду обновляем время, чтобы шёл обратный отсчёт
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const list = tab === "incoming" ? incoming : outgoing;
+  const myRole = tab === "incoming" ? "opponent" : "challenger";
+  const list = duels.filter((duel) => duel.participants.some((item) => item.userId === user.id && item.role === myRole));
 
   return (
     <div className="card">
@@ -27,30 +25,41 @@ export default function Invites({ incoming, outgoing, answerInvite }) {
 
       {list.length === 0 && <p className="gray">Здесь пока пусто.</p>}
 
-      {list.map((invite, index) => {
-        const secondsLeft = Math.ceil((invite.expires - now) / 1000);
-        const isActive = invite.status === "PENDING" && secondsLeft > 0;
-        const status = invite.status === "PENDING" && !isActive ? "EXPIRED" : invite.status;
+      <div className="invite-list">
+        {list.map((duel) => {
+          const nick = getOpponent(duel, user.id).username;
+          const seconds = secondsLeft(duel.inviteExpiresAt, now);
+          const isWaiting = duel.status === "PENDING" && seconds > 0;
+          const status = duel.status === "PENDING" && !isWaiting ? "EXPIRED" : duel.status;
+          const wasPlayed = isOver(duel) && !["DECLINED", "EXPIRED"].includes(status);
 
-        return (
-          <div className="row" key={index}>
-            <span>
-              <Link to={`/profile/${invite.nick}`}>{invite.nick}</Link>
-              <br />
-              <span className="gray">
-                {status}
-                {isActive && `, осталось ${secondsLeft} с`}
+          return (
+            <div className="row" key={duel.id}>
+              <span>
+                <Link to={`/profile/${nick}`}>{nick}</Link>
+                <br />
+                <span className="gray">
+                  {statusText(status)}
+                  {isWaiting && `, осталось ${seconds} с`}
+                </span>
               </span>
-            </span>
-            {tab === "incoming" && isActive && (
               <span className="buttons">
-                <button className="button blue" onClick={() => answerInvite(invite, "ACCEPTED")}>Принять</button>
-                <button className="button" onClick={() => answerInvite(invite, "DECLINED")}>Отклонить</button>
+                {isWaiting && tab === "incoming" && (
+                  <>
+                    <button className="button blue" onClick={() => answerInvite(duel, "accept")}>Принять</button>
+                    <button className="button" onClick={() => answerInvite(duel, "decline")}>Отклонить</button>
+                  </>
+                )}
+                {isWaiting && tab === "outgoing" && (
+                  <button className="button" onClick={() => answerInvite(duel, "cancel")}>Отменить</button>
+                )}
+                {isLive(duel) && <Link className="button blue" to={`/duel/${duel.id}`}>Вернуться</Link>}
+                {wasPlayed && <Link className="button" to={`/duel/${duel.id}`}>Результат</Link>}
               </span>
-            )}
-          </div>
-        );
-      })}
+            </div>
+          );
+        })}
+      </div>
 
       <p className="gray">
         Новых соперников ищите в <Link to="/leaders">лидерборде</Link>.

@@ -10,10 +10,10 @@ const uuid = z.string().uuid();
 export function userRoutes(db: Db) {
   const r = Router();
 
-  // FR-08: поиск только для авторизованных, ограниченный список
+  // FR-08: поиск по никнейму и открытой группе, только для авторизованных, ограниченный список
   r.get('/users/search', requireAuth, async (req, res) => {
-    const q = z.string().trim().min(1).max(24).safeParse(req.query.q);
-    if (!q.success) throw new AppError(400, 'VALIDATION', 'Введите часть никнейма');
+    const q = z.string().trim().min(1).max(64).safeParse(req.query.q);
+    if (!q.success) throw new AppError(400, 'VALIDATION', 'Введите часть никнейма или группы');
     res.json({ items: await searchUsers(db, q.data, 20) });
   });
 

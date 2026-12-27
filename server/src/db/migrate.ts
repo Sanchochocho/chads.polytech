@@ -23,7 +23,7 @@ export async function migrate(db: Db): Promise<string[]> {
       await client.query('COMMIT');
       done.push(f);
     } catch (e) {
-      await client.query('ROLLBACK');
+      await client.query('ROLLBACK').catch(() => {});
       throw e;
     } finally {
       client.release();

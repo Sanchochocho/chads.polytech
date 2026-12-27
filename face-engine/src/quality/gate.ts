@@ -11,7 +11,8 @@ export type FrameRejectReason =
   | 'MULTIPLE_FACES'
   | 'LANDMARKS_INVALID'
   | 'POSE_OUT_OF_RANGE'
-  | 'FACE_SIZE'
+  | 'FACE_TOO_FAR'
+  | 'FACE_TOO_CLOSE'
   | 'LOW_LIGHT_OR_BLUR'
   | 'BLINK'
   | 'JAW_OPEN';
@@ -51,8 +52,9 @@ export function qualityGate(f: FrameObservation, cfg: QualityConfig): GateResult
   }
 
   const box = boundingBox(toPixels(lms, f.frameWidth, f.frameHeight));
-  if (box.height < cfg.minBoxHeightFrac * f.frameHeight || box.height < cfg.minBoxHeightPx || box.height > cfg.maxBoxHeightFrac * f.frameHeight || box.width < cfg.minBoxWidthFrac * f.frameWidth) {
-    return { ok: false, reason: 'FACE_SIZE', pose };
+  if (box.height > cfg.maxBoxHeightFrac * f.frameHeight) return { ok: false, reason: 'FACE_TOO_CLOSE', pose };
+  if (box.height < cfg.minBoxHeightFrac * f.frameHeight || box.height < cfg.minBoxHeightPx || box.width < cfg.minBoxWidthFrac * f.frameWidth) {
+    return { ok: false, reason: 'FACE_TOO_FAR', pose };
   }
 
   const bs = f.blendshapes ?? {};

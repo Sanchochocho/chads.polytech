@@ -11,6 +11,7 @@ export interface ProjectOpts { yaw?: number; pitch?: number; roll?: number; widt
 
 /**
  * Проецирует canonical model в невидеркальный кадр: камера MediaPipe (x вправо, y вверх, смотрит в −z).
+ * z как у MediaPipe: относительная глубина в масштабе x, меньше = ближе к камере.
  * Возвращает нормализованные landmarks и facial transformation matrix (column-major), согласованные между собой.
  */
 export function project(o: ProjectOpts = {}, vertices = CANONICAL) {
@@ -25,7 +26,7 @@ export function project(o: ProjectOpts = {}, vertices = CANONICAL) {
     const Z = R[2][0] * x * sx + R[2][1] * y * sy + R[2][2] * z + t[2];
     const px = W / 2 + ox + (f * X) / -Z;
     const py = H / 2 + oy - (f * Y) / -Z;
-    return { x: px / W, y: py / H, z: Z / dz };
+    return { x: px / W, y: py / H, z: (-(Z + dz) * f) / dz / W };
   });
   return { landmarks, matrix: { rows: 4, columns: 4, data: toColumnMajor(R, t) }, width: W, height: H };
 }

@@ -5,6 +5,7 @@ import { ERROR_CODES, type ClientToServerEvents, type ServerToClientEvents, type
 import { userFromCookieHeader, type AuthUser } from '../modules/auth/session.js';
 import type { BattleService, Notifier } from '../modules/battles/service.js';
 import { AppError } from '../errors.js';
+import { isDbUnavailable } from '../db/pool.js';
 
 type IO = Server<ClientToServerEvents, ServerToClientEvents>;
 type S = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { user: AuthUser; battles: Set<string> }>;
@@ -21,6 +22,13 @@ export function createIo(http: HttpServer, corsOrigin: string): IO {
   });
 }
 
+/** Сколько участников сейчас на сайте (несколько вкладок одного человека считаются один раз). */
+export function onlineCount(io: IO): number {
+  let n = 0;
+  for (const room of io.sockets.adapter.rooms.keys()) if (room.startsWith('user:')) n += 1;
+  return n;
+}
+
 export function socketNotifier(io: IO): Notifier {
   return {
     battleUpdated(dto: BattleDto) {
@@ -35,6 +43,7 @@ export function socketNotifier(io: IO): Notifier {
 
 function toAck(e: unknown) {
   if (e instanceof AppError) return { ok: false as const, code: e.code, message: e.message };
+  if (isDbUnavailable(e)) return { ok: false as const, code: 'DB_UNAVAILABLE', message: 'База данных временно недоступна' };
   console.error(e);
   return { ok: false as const, code: 'INTERNAL', message: 'Внутренняя ошибка' };
 }

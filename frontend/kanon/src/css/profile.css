@@ -13,7 +13,7 @@
 }
 
 /* кнопка уезжает вправо */
-.profile-top .button {
+.profile-top .buttons {
   margin-left: auto;
 }
 
@@ -62,6 +62,17 @@
   margin: 12.8px 0;
 }
 
+/* длинная история прокручивается внутри карточки */
+.invite-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.group-form {
+  max-width: 440px;
+  margin-bottom: 38.4px;
+}
+
 .model-steps {
   display: flex;
   flex-wrap: wrap;
@@ -82,7 +93,7 @@
 }
 
 @media (max-width: 800px) {
-  .profile-top .button {
+  .profile-top .buttons {
     margin-left: 0;
   }
 

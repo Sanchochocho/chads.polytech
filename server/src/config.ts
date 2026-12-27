@@ -24,7 +24,7 @@ export const config = {
   sessionTtlSec: 7 * 24 * 3600,
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
   /**
-   * До калибровки utility curves используется только mock scoring и публичный Elo НЕ меняется
+   * До калибровки utility curves (scoring mode mock или preliminary) публичный Elo НЕ меняется
    * (Scoring Spec §10, Math Model §10.2 п.6). Флаг ниже — только для локальной разработки/тестов.
    */
   devApplyEloWithMockScoring: !isProd && bool(process.env.DEV_APPLY_ELO_WITH_MOCK_SCORING, false),

@@ -114,6 +114,16 @@ describe('Тайм-ауты (Implementation Decisions §5)', () => {
     expect(r.outcome).toBe('NO_RATING');
   });
 
+  it('вторую дуэль нельзя принять, пока идёт первая', async () => {
+    const { svc } = makeService(db, clock);
+    const [a, b, c] = [await makeUser(db, 'alice'), await makeUser(db, 'bob'), await makeUser(db, 'carol')];
+    const second = await svc.createInvite(c, a);
+    const first = await toActive(svc, a, b);
+    await expect(svc.accept(a, second.id)).rejects.toMatchObject({ code: 'BUSY' });
+    await svc.leave(b, first.id);
+    expect((await svc.accept(a, second.id)).status).toBe('CONNECTING');
+  });
+
   it('максимум 120 с от принятия → ABORTED', async () => {
     const { svc } = makeService(db, clock);
     const a = await makeUser(db, 'alice');
@@ -259,13 +269,13 @@ describe('Скан, Score и Elo (Scoring Spec §6–8, Acceptance criteria)', (
     expect((await playToResult(svc, a, b)).result.status).toBe('COMPLETED');
   });
 
-  it('mock scoring без dev-флага: результат есть, Elo не меняется', async () => {
+  it('шкалы без калибровки и без dev-флага: результат есть, Elo не меняется', async () => {
     const { svc } = makeService(db, clock, { elo: false });
     const a = await makeUser(db, 'alice');
     const b = await makeUser(db, 'bob');
     const { result } = await playToResult(svc, a, b);
     expect(result.status).toBe('COMPLETED_UNRANKED');
-    expect(result.scoringMode).toBe('mock');
+    expect(result.scoringMode).toBe('preliminary');
     expect((await db.query('SELECT count(*)::int n FROM rating_events')).rows[0].n).toBe(0);
   });
 

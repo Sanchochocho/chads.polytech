@@ -2,13 +2,13 @@
 // Источники: Face Geometry Spec v1 §8–9, Implementation Decisions v1 §5, §9,
 // Users Interfaces Requirements v1.1 FR-20, FR-25, Math Model v1 §8.2–8.3.
 
-import { GEOMETRY_VERSION, QUALITY_VERSION, RATING_RULES_VERSION } from '@mogg/face-engine';
+import { GEOMETRY_VERSION, PRELIMINARY_SCORING_ARTIFACT, QUALITY_VERSION, RATING_RULES_VERSION, type ScoringMode } from '@mogg/face-engine';
 
 /** Версии артефактов — единый источник в @mogg/face-engine (Implementation Decisions §9). */
 export const VERSIONS = {
   geometry: GEOMETRY_VERSION,
   quality: QUALITY_VERSION,
-  scoring: 'score-v1.0',
+  scoring: PRELIMINARY_SCORING_ARTIFACT.scoringVersion,
   rating: RATING_RULES_VERSION,
   avatar: 'glb-v1.0',
 } as const;
@@ -169,6 +169,28 @@ export interface FaceScanner {
 
 // ---- API DTOs ----
 
+/** Опубликованная 3D-модель участника топ-10. Высоты в метрах. */
+export interface AvatarDto {
+  modelUrl: string;
+  photoUrl: string | null;
+  height: number | null;
+  eyeHeight: number | null;
+}
+
+export interface ReviewDto {
+  username: string;
+  stars: number;
+  text: string;
+  updatedAt: string;
+}
+
+export interface SiteStats {
+  players: number;
+  battles: number;
+  bestElo: number;
+  online: number;
+}
+
 export interface PublicUser {
   id: string;
   username: string;
@@ -180,6 +202,7 @@ export interface PublicUser {
   draws: number;
   battlesCount: number;
   rank: number | null;
+  avatar: AvatarDto | null;
   createdAt: string;
 }
 
@@ -198,12 +221,14 @@ export interface BattleParticipantDto {
 
 export interface BattleDto {
   id: string;
+  /** Время сервера: часы на компьютере участника могут спешить или отставать. */
+  serverTime: string;
   status: BattleStatus;
   outcome: BattleOutcome | null;
   winnerId: string | null;
   errorCode: ErrorCode | null;
   ratingEligible: boolean;
-  scoringMode: 'mock' | 'calibrated';
+  scoringMode: ScoringMode;
   versions: { geometry: string; quality: string; scoring: string; rating: string };
   /** Увеличивается при каждой (пере)готовности камеры участника: сигнал инициатору пересоздать offer. */
   rtcEpoch: number;
